@@ -2,7 +2,6 @@
   "source": "https://lakemichigancollege.events.prod.coursedog.com",
   "building": "Todd Center",
   "dates": [
-    "2026-11-29",
     "2026-11-30",
     "2026-12-01",
     "2026-12-02",
@@ -64,7 +63,8 @@
     "2027-01-27",
     "2027-01-28",
     "2027-01-29",
-    "2027-01-30"
+    "2027-01-30",
+    "2027-01-31"
   ],
   "events": [
     {
@@ -198,5 +198,5 @@
       "url": "https://lakemichigancollege.events.prod.coursedog.com/events/lHYTm0FU2N5tZGb4gOGO/J2pn4ETBhEW6pAgIpy27"
     }
   ],
-  "updated": "2026-11-29T15:52:30.035Z"
+  "updated": "2026-11-30T19:43:13.956Z"
 }

@@ -1,6 +1,6 @@
 {
  "source": "https://www.lakemichigancollege.edu/directory",
- "count": 535,
+ "count": 536,
  "entries": [
   {
    "id": "akoo",
@@ -234,7 +234,7 @@
    "phone": "269-927-6713"
   },
   {
-   "id": "aescrima",
+   "id": "ascrima",
    "name": "Amy Scrima",
    "title": "Faculty, Psychology",
    "dept": "Arts & Sciences Education",
@@ -245,7 +245,7 @@
    "phone": "269-927-8777"
   },
   {
-   "id": "ascrima",
+   "id": "aescrima",
    "name": "Amy Scrima",
    "title": "Faculty, Psychology",
    "dept": "Arts & Sciences Education",
@@ -4502,6 +4502,17 @@
    "phone": ""
   },
   {
+   "id": "palimenti",
+   "name": "Paul Alimenti",
+   "title": "Upward Bound Tutor",
+   "dept": "Upward Bound",
+   "campus": "Benton Harbor Campus",
+   "building": "Main Building",
+   "room": "",
+   "email": "palimenti@lakemichigancollege.edu",
+   "phone": ""
+  },
+  {
    "id": "pbeshears",
    "name": "Paul Beshears",
    "title": "Adjunct Faculty, Advanced Manufacturing",
@@ -5888,5 +5899,5 @@
    "phone": "269-927-8133"
   }
  ],
- "updated": "2026-12-02T04:24:03.411Z"
+ "updated": "2026-12-03T08:59:21.031Z"
 }

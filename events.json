@@ -2,9 +2,20 @@
   "source": "https://lakemichigancollege.events.prod.coursedog.com",
   "building": "Todd Center",
   "dates": [
-    "2026-12-02",
-    "2026-12-03"
+    "2026-12-03",
+    "2026-12-04"
   ],
-  "events": [],
-  "updated": "2026-12-02T13:13:29.156Z"
+  "events": [
+    {
+      "date": "2026-12-04",
+      "start": "08:00",
+      "end": "16:00",
+      "title": "Berrien RESA: GSRP Professional Development",
+      "location": "TC-1304/06/08 (Three Rooms Combined)",
+      "room": "TC-1304",
+      "details": "",
+      "url": "https://lakemichigancollege.events.prod.coursedog.com/events/lHYTm0FU2N5tZGb4gOGO/GU0NSIZOq2B6rW7aWT5c"
+    }
+  ],
+  "updated": "2026-12-03T16:01:43.895Z"
 }

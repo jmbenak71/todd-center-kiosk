@@ -2,9 +2,20 @@
   "source": "https://lakemichigancollege.events.prod.coursedog.com",
   "building": "Todd Center",
   "dates": [
-    "2026-12-05",
-    "2026-12-06"
+    "2026-12-06",
+    "2026-12-07"
   ],
-  "events": [],
-  "updated": "2026-12-05T10:26:20.443Z"
+  "events": [
+    {
+      "date": "2026-12-07",
+      "start": "09:00",
+      "end": "16:00",
+      "title": "Professionalism & Soft Skills Bootcamp",
+      "location": "TC-1413 (Classroom)",
+      "room": "TC-1413",
+      "details": "",
+      "url": "https://lakemichigancollege.events.prod.coursedog.com/events/NQqgOVzAzUVdjIhWj3LK/yDBKslG9eFtUQpWonhXY"
+    }
+  ],
+  "updated": "2026-12-06T08:39:40.169Z"
 }

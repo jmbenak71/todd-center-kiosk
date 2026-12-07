@@ -234,7 +234,7 @@
    "phone": "269-927-6713"
   },
   {
-   "id": "ascrima",
+   "id": "aescrima",
    "name": "Amy Scrima",
    "title": "Faculty, Psychology",
    "dept": "Arts & Sciences Education",
@@ -245,7 +245,7 @@
    "phone": "269-927-8777"
   },
   {
-   "id": "aescrima",
+   "id": "ascrima",
    "name": "Amy Scrima",
    "title": "Faculty, Psychology",
    "dept": "Arts & Sciences Education",
@@ -654,7 +654,7 @@
   {
    "id": "bmedlin",
    "name": "Brittany Medlin",
-   "title": "Specialist, One-Stop",
+   "title": "Specialist, Student Accounts Receivable",
    "dept": "Bursar's Office",
    "campus": "Benton Harbor Campus",
    "building": "Main Building",
@@ -885,7 +885,7 @@
   {
    "id": "csanders",
    "name": "Charmae Sanders",
-   "title": "Director, Start to Finish",
+   "title": "Director, Student Success Coach & Student Services",
    "dept": "Start to Finish",
    "campus": "Benton Harbor Campus",
    "building": "Main Building",
@@ -1450,7 +1450,7 @@
    "dept": "Academic Affairs",
    "campus": "Benton Harbor Campus",
    "building": "Main Building",
-   "room": "C-103F",
+   "room": "A-304",
    "email": "lmason@lakemichigancollege.edu",
    "phone": "269-926-4086"
   },
@@ -2753,17 +2753,6 @@
    "phone": "269-927-8136"
   },
   {
-   "id": "jnay",
-   "name": "John Nay",
-   "title": "Adjunct Faculty, Political Science",
-   "dept": "Arts & Sciences Education",
-   "campus": "",
-   "building": "",
-   "room": "",
-   "email": "jnay@lakemichigancollege.edu",
-   "phone": ""
-  },
-  {
    "id": "jphillips",
    "name": "John Phillips",
    "title": "Adjunct Faculty, Esports",
@@ -3952,6 +3941,17 @@
    "phone": ""
   },
   {
+   "id": "mwednig",
+   "name": "Matt Wednig",
+   "title": "Director, Finance",
+   "dept": "Financial Services",
+   "campus": "Benton Harbor Campus",
+   "building": "Main Building",
+   "room": "",
+   "email": "mwednig@lakemichigancollege.edu",
+   "phone": ""
+  },
+  {
    "id": "mlowe",
    "name": "Matthew Lowe",
    "title": "Generalist, Financial Aid",
@@ -4053,7 +4053,7 @@
   {
    "id": "memery",
    "name": "Melissa Emery",
-   "title": "Dean, Accreditation, Strategic Projects, and Quality (ASPQ) - Accreditation Liaison Officer (ALO) - Clery Compliance Officer (CCO)",
+   "title": "Dean, Accreditation & Compliance - Accreditation Liaison Officer (ALO) - Clery Compliance Officer (CCO)",
    "dept": "Accreditation, Strategic Projects, and Quality",
    "campus": "Benton Harbor Campus",
    "building": "Hanson Tech Center",
@@ -5109,7 +5109,7 @@
   {
    "id": "sgreen",
    "name": "Shannon Green",
-   "title": "Specialist, One-Stop",
+   "title": "Bursar",
    "dept": "Bursar's Office",
    "campus": "Benton Harbor Campus",
    "building": "Main Building",
@@ -5899,5 +5899,5 @@
    "phone": "269-927-8133"
   }
  ],
- "updated": "2026-12-05T16:20:09.528Z"
+ "updated": "2026-12-07T20:44:30.450Z"
 }

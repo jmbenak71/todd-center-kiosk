@@ -56,6 +56,7 @@ header{
 main{overflow:hidden;position:relative}
 .view{position:absolute;inset:0;overflow-y:auto;padding:clamp(1rem,2.4vw,2.4rem) clamp(1.2rem,3vw,3rem)}
 .hidden{display:none !important}
+.brandlogo{display:none}
 
 /* Home */
 .search-launch{
@@ -346,10 +347,12 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
   footer small{display:none}
 }
 </style>
+<link rel="stylesheet" href="theme-lmc.css" id="theme-css" media="not all">
 </head>
 <body>
 <div class="app">
   <header>
+    <img class="brandlogo" src="media/lmc-logo.png" alt="Lake Michigan College">
     <div class="bldg">
       <h1>Todd Center</h1>
       <p>Lake Michigan College, Benton Harbor Campus</p>
@@ -427,6 +430,7 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
 
 <div class="attract" id="attract">
   <div class="a-banner">
+    <img class="brandlogo" src="media/lmc-logo.png" alt="Lake Michigan College">
     <div><h1>Welcome to the Todd Center</h1><p>Lake Michigan College, Benton Harbor Campus</p></div>
     <div class="clockA"><span id="timeA"></span><small id="dateA"></small></div>
   </div>
@@ -728,8 +732,8 @@ function mapHTML(bkey, floor, target, targetLabel, noElev){
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   const zoomBtn = (target && tFloor === fl.n) ? `<button class="mapz" id="mapz">${current.zoom > 1 ? "Zoom out" : "Zoom in"}</button>` : "";
   const legend = isTodd
-    ? `<span><i style="background:#A8192C"></i>Destination</span><span class="yahkey">${STAR}${esc(YOU_ARE_HERE.label)}</span><span><i style="background:#F4B6B6"></i>Severe weather shelter</span>`
-    : `<span><i style="background:#A8192C"></i>Destination</span><span><i style="background:#F4B6B6"></i>Severe weather shelter</span><span>${esc(B.name)}</span>`;
+    ? `<span><i style="background:var(--red)"></i>Destination</span><span class="yahkey">${STAR}${esc(YOU_ARE_HERE.label)}</span><span><i style="background:#F4B6B6"></i>Severe weather shelter</span>`
+    : `<span><i style="background:var(--red)"></i>Destination</span><span><i style="background:#F4B6B6"></i>Severe weather shelter</span><span>${esc(B.name)}</span>`;
   return `<div class="mapcard${full ? " full" : ""}">
     <div class="floortabs">${tabs}${zoomBtn}<button class="mapx" id="mapx">${icon}${full ? "Close map" : "Full screen"}</button></div>
     <div class="mapstage"><div class="mapbox" data-ar="${fl.w / fl.h}"><div class="mapzoom" style="transform:scale(${z});transform-origin:${origin}"><img alt="${esc(fl.label)} plan of ${esc(B.name)}" src="${esc(fl.img)}">${pins}</div></div></div>
@@ -1385,7 +1389,16 @@ function renderCalendar(){
 
 /* Auto-update: reload when index.html or data.js changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.14.0";
+const KIOSK_VERSION = "2.15.0";
+
+/* Look: THEME in data.js. "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
+   Adding ?theme=lmc or ?theme=classic to the kiosk's address overrides it, for previewing. */
+(function applyTheme(){
+  const t = new URLSearchParams(location.search).get("theme") || (typeof THEME === "string" ? THEME : "");
+  if (t !== "lmc") return;
+  document.getElementById("theme-css").media = "all";
+  document.querySelector('meta[name="theme-color"]').content = "#00437B";
+})();
 document.getElementById("kiosk-version").textContent = "v" + KIOSK_VERSION;
 if (typeof FOOTER_HELP === "string") document.getElementById("help-text").textContent = FOOTER_HELP;
 const UPDATE_CHECK_MINUTES = 15;

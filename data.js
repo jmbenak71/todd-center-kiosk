@@ -45,6 +45,10 @@ const DIRECTORY_FIX = {
 const DIRECTORY_ADD = [
 ];
 
+/* Look of the kiosk: "" for the original Todd Center look, or "lmc" for the LMC brand
+   look of the program pages (red, navy, Open Sans, LMC logo). */
+const THEME = "";
+
 /* Programs button: the LMC program finder (degrees and certificates), shown inside
    the kiosk. Printable PDFs are hidden and links that leave the site are turned off.
    Keep the slash at the end. */

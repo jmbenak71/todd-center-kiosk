@@ -266,6 +266,13 @@ main{overflow:hidden;position:relative}
 .k.wide{flex:4 1 0;max-width:none}
 .k.mid{flex:1.6 1 0;max-width:12rem;font-size:clamp(1rem,1.6vw,1.4rem)}
 
+/* Programs: the LMC program finder in a frame */
+.view.progview{display:flex;flex-direction:column;padding:0;overflow:hidden;background:#fff}
+#prog-frame{flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff}
+.progmsg{margin:auto;padding:2rem;font-size:clamp(1.3rem,2.2vw,2rem);font-weight:700;color:var(--muted);text-align:center;max-width:40rem}
+#prog-kbd{flex:0 0 auto;border-radius:0;border-top:3px solid var(--line);background:var(--bg)}
+.k.done{background:var(--red);color:#fff}
+
 /* Footer nav */
 footer{
   display:flex;align-items:center;justify-content:space-between;gap:1rem;
@@ -357,7 +364,7 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
       <div class="tiles">
         <button class="tile" data-go="people"><b>Find a person</b><span>Faculty and staff in the Todd Center, or anyone at LMC</span></button>
         <button class="tile" data-go="offices"><b>Offices &amp; rooms</b><span>Offices, classrooms, study areas, and meeting rooms in the Todd Center</span></button>
-        <button class="tile" data-go="programs"><b>Programs</b><span>Business, Computer Information Systems, Criminal Justice, Esports</span></button>
+        <button class="tile" data-go="programs"><b>Programs</b><span>Degrees and certificates at LMC, by area of study</span></button>
         <button class="tile" data-go="campus"><b>Elsewhere on campus</b><span>Financial Aid, Registration, Library, Bookstore, Tutoring</span></button>
       </div>
       <div class="quick">
@@ -395,6 +402,12 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
     <section class="view hidden" id="v-cal">
       <div class="vhead"><div><h2>Upcoming events</h2><p>Events in the Todd Center from the LMC calendar. Touch a day to see what's on.</p></div></div>
       <div class="calwrap" id="cal"></div>
+    </section>
+
+    <section class="view progview hidden" id="v-programs">
+      <p class="progmsg" id="prog-msg"></p>
+      <iframe id="prog-frame" class="hidden" title="Lake Michigan College programs"></iframe>
+      <div class="kbd hidden" id="prog-kbd"></div>
     </section>
 
     <section class="view hidden" id="v-detail"><div class="detail" id="detail"></div></section>
@@ -563,7 +576,7 @@ async function loadDirectory(){
       try { const c = JSON.parse(localStorage.getItem("toddKioskDirectory") || "null"); if (c){ buildDirectory(c); dirLoaded = true; } } catch(_){}
     }
   }
-  if (current && ["people","programs","campus","offices","search"].includes(current.view)) render();
+  if (current && ["people","campus","offices","search"].includes(current.view)) render();
 }
 async function loadBuildings(){
   try {
@@ -588,7 +601,6 @@ Object.entries(ROOMS).forEach(([k, v]) => { BUILDINGS.todd.rooms[k] = v; });
 let stack = [];
 let current = null;
 let query = "";
-let progFilter = "Business";
 
 function show(id){
   document.querySelectorAll(".view").forEach(v => v.classList.add("hidden"));
@@ -601,7 +613,7 @@ function go(state, push=true){
   $("#back").disabled = stack.length === 0;
 }
 function back(){ if (stack.length){ current = stack.pop(); render(); $("#back").disabled = stack.length === 0; } }
-function goHome(){ stack = []; current = {view:"home"}; query = ""; render(); $("#back").disabled = true; }
+function goHome(){ stack = []; current = {view:"home"}; query = ""; progShown = null; render(); $("#back").disabled = true; }
 
 /* ---------- Lists ---------- */
 const shortBuilding = it => it.bkey === "southhaven" ? "South Haven" : it.bkey === "niles" ? "Niles" :
@@ -646,11 +658,7 @@ function renderList(title, sub, items, opts = {}){
   $("#list-title").textContent = title;
   $("#list-sub").textContent = sub;
   const ch = $("#chips");
-  if (opts.programs){
-    ch.classList.remove("hidden");
-    ch.innerHTML = PROGRAMS.map(p => `<button class="chip" aria-pressed="${p===progFilter}" data-p="${p}">${esc(PROGRAM_LABEL[p])}</button>`).join("");
-    ch.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => { progFilter = c.dataset.p; current.prog = progFilter; render(); }));
-  } else if (opts.letters){
+  if (opts.letters){
     ch.classList.remove("hidden");
     const have = new Set(items.filter(i => !i.header && i.campus === BH).map(i => lastName(i.name)[0]));
     ch.innerHTML = [..."abcdefghijklmnopqrstuvwxyz"].map(l => `<button class="chip letter" data-jump="${l}" ${have.has(l) ? "" : "disabled"}>${l.toUpperCase()}</button>`).join("");
@@ -922,11 +930,14 @@ function renderSearch(){
   if (m) m.addEventListener("click", () => { current.scope = "all"; render(); });
 }
 
-function buildKeyboard(){
+function keyboardHTML(done){
   const rows = ["1234567890","QWERTYUIOP","ASDFGHJKL-","ZXCVBNM"];
   let h = rows.map(r => `<div class="kr">${[...r].map(c => `<button class="k" data-k="${c}">${c}</button>`).join("")}</div>`).join("");
-  h += `<div class="kr"><button class="k mid" data-k="CLEAR">Clear</button><button class="k wide" data-k=" ">Space</button><button class="k mid" data-k="DEL" aria-label="Delete">Delete</button></div>`;
-  $("#kbd").innerHTML = h;
+  h += `<div class="kr"><button class="k mid" data-k="CLEAR">Clear</button><button class="k wide" data-k=" ">Space</button><button class="k mid" data-k="DEL" aria-label="Delete">Delete</button>${done ? `<button class="k mid done" data-k="DONE">Done</button>` : ""}</div>`;
+  return h;
+}
+function buildKeyboard(){
+  $("#kbd").innerHTML = keyboardHTML(false);
   $("#kbd").addEventListener("click", e => {
     const b = e.target.closest(".k"); if (!b) return;
     const k = b.dataset.k;
@@ -956,20 +967,112 @@ function render(){
   } else if (s.view === "offices"){
     const items = [...DIR.filter(d => d.kind === "office" && d.bkey === "todd").sort((a,b) => a.name.localeCompare(b.name)), ...PLACES.map(p => ({...p, kind:"place", bkey:"todd", campus:BH, buildingName:"Todd Center"}))];
     renderList("Offices & rooms", "Everything in the Todd Center", items, {search:"places"});
-  } else if (s.view === "programs"){
-    if (s.prog) progFilter = s.prog;
-    const items = DIR.filter(p => p.kind === "person" && p.programs.includes(progFilter)).sort(byName);
-    renderList("Programs", "Faculty and staff by program", items, {programs:true, search:"programs", loading:!dirLoaded, empty:"No one is listed for this program."});
-  } else if (s.view === "campus"){
+  } else if (s.view === "programs") renderPrograms();
+  else if (s.view === "campus"){
     const offices = DIR.filter(d => d.kind === "office" && d.bkey !== "todd");
     renderList("Elsewhere on campus", "Offices in other buildings and at other campuses", grouped(offices, (a,b) => a.name.localeCompare(b.name)), {search:"campus", loading:!dirLoaded});
   }
 }
 
+/* ---------- Programs ----------
+   Shows the LMC program finder (PROGRAMS_SITE in data.js). Each page is fetched and
+   shown in a same-origin frame (srcdoc), so the kiosk can hide the printable PDFs,
+   turn off links that leave the site, see touches for the idle timer, and type into
+   the finder's search box with its own keyboard. Pages within the site go on the
+   kiosk's Back stack. */
+const PROG_CSS = `
+a.pdf,a[href$=".pdf"],a.cta,a[href*="coursedog.com/courses/"],a[href$="coursedog.com/programs"]{display:none!important}
+a[href^="http"],a[href^="mailto:"],a[href^="tel:"],a[target]{color:inherit!important;text-decoration:none!important;pointer-events:none;cursor:default}
+a[href^="http"]::after,a[target]::after{content:none!important}
+html{-webkit-user-select:none;user-select:none}`;
+const progCache = new Map();
+let progShown = null, progInput = null;
+
+async function progLoad(page){
+  const url = new URL(page || "", PROGRAMS_SITE).href;
+  const [key, hash = ""] = url.split("#");
+  let html = progCache.get(key);
+  if (!html){
+    const res = await fetch(key, {cache:"no-cache"});
+    if (!res.ok) throw new Error("Programs " + res.status);
+    const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+    doc.querySelectorAll('script[src*="chat-widget"]').forEach(s => s.remove());
+    const base = doc.createElement("base"); base.href = key; doc.head.prepend(base);
+    const st = doc.createElement("style"); st.textContent = PROG_CSS; doc.head.append(st);
+    const q = doc.getElementById("site-q");
+    if (q) q.setAttribute("inputmode", "none");
+    html = "<!DOCTYPE html>" + doc.documentElement.outerHTML;
+    progCache.set(key, html);
+  }
+  return {html, hash};
+}
+function renderPrograms(){
+  show("programs");
+  const page = current.page || "";
+  const f = $("#prog-frame"), msg = $("#prog-msg");
+  if (progShown === page && !f.classList.contains("hidden")) return;
+  hideProgKbd();
+  progShown = page;
+  msg.textContent = "Loading programs…"; msg.classList.remove("hidden"); f.classList.add("hidden");
+  progLoad(page).then(({html, hash}) => {
+    if (progShown !== page) return;
+    f.onload = () => {
+      if (progShown !== page) return;
+      msg.classList.add("hidden"); f.classList.remove("hidden");
+      progWire(f.contentDocument, hash);
+    };
+    f.srcdoc = html;
+  }).catch(err => {
+    console.warn("Programs load failed:", err.message || err);
+    if (progShown !== page) return;
+    progShown = null;
+    msg.textContent = "Programs aren't available right now. Please ask at Career & Workforce Education in " + HELP_DESK + ".";
+  });
+}
+function progJump(d, id){
+  const el = d.getElementById(decodeURIComponent(id)); if (!el) return;
+  if (el.tagName === "DETAILS") el.open = true;
+  el.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function progWire(d, hash){
+  ["pointerdown","keydown"].forEach(ev => d.addEventListener(ev, resetIdle, {passive:true}));
+  d.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a){ if (!(e.target.closest && e.target.closest("#site-q"))) hideProgKbd(); return; }
+    e.preventDefault();
+    const raw = a.getAttribute("href");
+    if (raw.startsWith("#")) return progJump(d, raw.slice(1));
+    const u = new URL(a.href);
+    if (u.href.startsWith(PROGRAMS_SITE) && !/\.pdf$/i.test(u.pathname)) go({view:"programs", page:u.href.slice(PROGRAMS_SITE.length)});
+  }, true);
+  const q = d.getElementById("site-q");
+  if (q){
+    q.addEventListener("focus", () => showProgKbd(q));
+    q.addEventListener("pointerdown", () => showProgKbd(q));
+  }
+  if (hash) progJump(d, hash);
+}
+function showProgKbd(input){
+  progInput = input;
+  const k = $("#prog-kbd");
+  if (!k.innerHTML) k.innerHTML = keyboardHTML(true);
+  k.classList.remove("hidden");
+}
+function hideProgKbd(){ $("#prog-kbd").classList.add("hidden"); if (progInput) progInput.blur(); progInput = null; }
+$("#prog-kbd").addEventListener("click", e => {
+  const b = e.target.closest(".k"); if (!b || !progInput) return;
+  const k = b.dataset.k, q = progInput;
+  if (k === "DONE") return hideProgKbd();
+  if (k === "DEL") q.value = q.value.slice(0,-1);
+  else if (k === "CLEAR") q.value = "";
+  else if (q.value.length < 40) q.value += k.toLowerCase();
+  q.dispatchEvent(new q.ownerDocument.defaultView.Event("input", {bubbles:true}));
+});
+
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
   const v = b.dataset.go;
   if (v === "search") query = "";
-  go({view:v, prog: v === "programs" ? "Business" : undefined});
+  go({view:v});
 }));
 document.querySelectorAll("[data-place]").forEach(b => b.addEventListener("click", () => {
   const item = PLACES.find(p => p.id === b.dataset.place);
@@ -1282,7 +1385,7 @@ function renderCalendar(){
 
 /* Auto-update: reload when index.html or data.js changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.13.9";
+const KIOSK_VERSION = "2.14.0";
 document.getElementById("kiosk-version").textContent = "v" + KIOSK_VERSION;
 if (typeof FOOTER_HELP === "string") document.getElementById("help-text").textContent = FOOTER_HELP;
 const UPDATE_CHECK_MINUTES = 15;

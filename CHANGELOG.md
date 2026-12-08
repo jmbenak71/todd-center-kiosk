@@ -8,6 +8,13 @@ Versions use MAJOR.MINOR.PATCH. The current version shows in the kiosk footer an
 
 When you release a change, update `KIOSK_VERSION`, add an entry here, and start the commit message with the version, for example `v2.0.1: fix room for Financial Aid`.
 
+## v2.14.0 (2026-12-08)
+- **Programs** now shows the LMC program finder (degrees and certificates by area, from `PROGRAMS_SITE` in `data.js`, https://jmbenak71.github.io/lmc-programs/) inside the kiosk, in place of the faculty-by-program list. Program pages open in the kiosk, and Back returns to the finder
+- On the kiosk, the printable PDF links and the Apply / Talk to an advisor buttons are hidden, and links that leave the program site (catalog, email, phone, job sites) show as plain text and do nothing
+- The finder's search box uses the kiosk's own on-screen keyboard
+- Touches inside the program pages keep the kiosk awake, so it does not return to the start screen while someone is reading
+- Program tags in `data.js` still show on a person's page and still work in search
+
 ## v2.13.9 (2026-11-12)
 - The events updates also read the newer page format, where the calendar data sits in a `__NUXT_DATA__` block
 - Safety check: if a run finds no events anywhere on campus on any weekday, it stops and keeps the old file instead of saving an empty list, and logs what the page held

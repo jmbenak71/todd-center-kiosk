@@ -45,7 +45,13 @@ const DIRECTORY_FIX = {
 const DIRECTORY_ADD = [
 ];
 
-/* Program tags for the Programs button, by directory name. */
+/* Programs button: the LMC program finder (degrees and certificates), shown inside
+   the kiosk. Printable PDFs are hidden and links that leave the site are turned off.
+   Keep the slash at the end. */
+const PROGRAMS_SITE = "https://jmbenak71.github.io/lmc-programs/";
+
+/* Program tags for people, by directory name. Shown as "Program" on a person's
+   page and used by search (for example, typing "CIS" finds CIS faculty). */
 const PROGRAM_TAGS = {
   "Lisa Augustyniak": ["Business"],
   "William Baker": ["Criminal Justice"],

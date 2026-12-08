@@ -50,7 +50,8 @@ The kiosk shows what the LMC website directory says. To correct something withou
 - `DIRECTORY_REMOVE`: names to hide
 - `DIRECTORY_FIX`: change a room, building, title, phone, or email for one name
 - `DIRECTORY_ADD`: people or offices missing from the directory
-- `PROGRAM_TAGS`: who appears under each program on the Programs screen
+- `PROGRAMS_SITE`: the program finder the Programs button shows (https://jmbenak71.github.io/lmc-programs/)
+- `PROGRAM_TAGS`: program tags for people, shown on their page and used by search
 - `BUILDING_DIRECTIONS`: directions from the Todd Center to another building, and a phone link shown as a QR code
 
 Quick corrections can go straight to the branch the site is built from, so they show up right away: switch to that branch, click the pencil icon on `data.js`, make the change, and commit. The kiosk picks it up within about 15 minutes, the next time nobody is using it. If an edit has a typo, the kiosk shows a message instead of the directory: open `data.js`, click **History**, and revert the last change.

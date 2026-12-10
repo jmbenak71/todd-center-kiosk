@@ -84,7 +84,7 @@ footer small{color:#fff;opacity:.85}
 .a-banner p{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:clamp(.85rem,1.2vw,1.2rem);opacity:1;color:var(--muted)}
 .clockA small{color:var(--muted);opacity:1;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
 .a-body{padding-top:calc(clamp(1.2rem,2.6vh,2.4rem) + 8px)}
-.a-start{background:#fff;color:var(--red);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.a-start{background:#fff;color:var(--red);font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.15rem,1.75vw,1.8rem)}
 .a-partner{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.06)}
 .contact .card{border-top:10px solid var(--red)}
 .contact .close{background:var(--navy);border-color:var(--navy)}

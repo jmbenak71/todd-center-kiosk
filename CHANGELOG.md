@@ -8,6 +8,9 @@ Versions use MAJOR.MINOR.PATCH. The current version shows in the kiosk footer an
 
 When you release a change, update `KIOSK_VERSION`, add an entry here, and start the commit message with the version, for example `v2.0.1: fix room for Financial Aid`.
 
+## v2.15.1 (2026-12-10)
+- Start screen button now reads "Touch here to search people, places or Career and Workforce academic programs"
+
 ## v2.15.0 (2026-12-08)
 - New optional LMC brand look (`theme-lmc.css`), matching the LMC program pages: LMC logo in the header and on the start screen, LMC red and navy, Open Sans with heavy italic capital headings, square corners, and a navy footer
 - Turn it on with `THEME = "lmc"` in `data.js`. To preview it without changing the kiosk, add `?theme=lmc` to the kiosk's address

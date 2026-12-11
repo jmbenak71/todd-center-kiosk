@@ -104,11 +104,39 @@ const PARTNER = {
    Shown for people, offices, and maps in that building.
    text:  how to get there from the Todd Center
    phone: a link that opens directions on a phone, shown as a QR code
-   Building names: main, hanson, welch, mendel, beckwith, southhaven, niles */
+   Building names: main, hanson, welch, mendel, beckwith, southhaven, niles, allegan */
 const BUILDING_DIRECTIONS = {
+  hanson: {
+    text: "The Hanson Technology Center is the next building north of the Todd Center, a short walk up the sidewalk. The campus map shows the way.",
+    phone: "https://www.google.com/maps/dir/?api=1&destination=Hanson+Technology+Center%2C+Lake+Michigan+College%2C+Benton+Harbor%2C+MI&travelmode=walking"
+  },
+  main: {
+    text: "The Main Building is north of the Todd Center. Walk north past the Hanson Technology Center and cross the drive; the Main Building sits on the pond. The campus map shows the way.",
+    phone: "https://www.google.com/maps/dir/?api=1&destination=Lake+Michigan+College+Main+Building%2C+Benton+Harbor%2C+MI&travelmode=walking"
+  },
+  mendel: {
+    text: "The Mendel Center is northeast of the Todd Center. Walk north along Parking Lot 2; the Mendel Center is at the far end, east of the Main Building. The campus map shows the way.",
+    phone: "https://www.google.com/maps/dir/?api=1&destination=Mendel+Center%2C+Lake+Michigan+College%2C+Benton+Harbor%2C+MI&travelmode=walking"
+  },
+  beckwith: {
+    text: "Beckwith Hall, the student residence, is west of the Todd Center, across Parking Lot 1 and beside the track. The campus map shows the way.",
+    phone: "https://www.google.com/maps/dir/?api=1&destination=Beckwith+Hall%2C+Lake+Michigan+College%2C+Benton+Harbor%2C+MI&travelmode=walking"
+  },
   welch: {
     text: "The Welch Center for Wine & Viticulture is a separate building at 2774 E Empire Ave, north of the Todd Center.",
     phone: "https://www.google.com/maps/dir/?api=1&destination=Lake+Michigan+College+Welch+Center+for+Wine+%26+Viticulture%2C+2774+E+Empire+Ave%2C+Benton+Harbor%2C+MI+49022"
+  },
+  southhaven: {
+    text: "The South Haven Campus is a separate campus at 125 Veterans Blvd. in South Haven, about 25 miles north of Benton Harbor. Scan the code for driving directions.",
+    phone: "https://www.google.com/maps/dir/?api=1&destination=Lake+Michigan+College+South+Haven+Campus%2C+125+Veterans+Blvd%2C+South+Haven%2C+MI+49090"
+  },
+  niles: {
+    text: "The Bertrand Innovation Center (the Niles campus) is at 1905 Foundation Dr. in Niles, off US-31 in the Bertrand Crossing Industrial Park. Scan the code for driving directions.",
+    phone: "https://www.google.com/maps/dir/?api=1&destination=Lake+Michigan+College+Bertrand+Innovation+Center%2C+1905+Foundation+Dr%2C+Niles%2C+MI+49120"
+  },
+  allegan: {
+    text: "The Allegan Tech Center is at 2891 116th Ave. in Allegan, where Lake Michigan College offers classes and training. Scan the code for driving directions.",
+    phone: "https://www.google.com/maps/dir/?api=1&destination=Allegan+Tech+Center%2C+2891+116th+Ave%2C+Allegan%2C+MI+49010"
   }
 };
 

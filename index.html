@@ -135,7 +135,10 @@ main{overflow:hidden;position:relative}
 .info ul{margin:.6rem 0 0;padding-left:1.2rem;font-size:clamp(1.05rem,1.5vw,1.35rem);line-height:1.5}
 
 .mapcard{background:#FFFFFF;border-radius:16px;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:3px solid var(--line)}
-.floortabs{display:flex;border-bottom:3px solid #D5DBE0}
+.floortabs{display:flex;flex-wrap:wrap;border-bottom:3px solid #D5DBE0}
+/* Many tabs (3 floors + Campus map + Zoom + Full screen) wrap to a second row instead of running off the edge */
+.floortabs > *{flex:1 1 auto}
+@media (max-height:820px){.ft,.mapz,.mapx{padding:.6rem .8rem;font-size:clamp(.95rem,1.25vw,1.25rem)}}
 .ft{flex:1;border:0;background:#EEF1F3;color:#18212B;font-weight:800;font-size:clamp(1.05rem,1.6vw,1.45rem);padding:.85rem 1rem}
 .ft[aria-pressed="true"]{background:#22303E;color:#FFFFFF}
 .ft .tag{display:inline-block;margin-left:.5rem;background:#A8192C;color:#fff;border-radius:999px;font-size:.72em;padding:.1em .6em;vertical-align:.12em}
@@ -156,6 +159,7 @@ main{overflow:hidden;position:relative}
 @keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
 .pin .lbl{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;background:#A8192C;color:#fff;font-weight:900;font-size:clamp(.95rem,1.5vw,1.35rem);padding:.25em .65em;border-radius:8px}
 .pin.target.right .lbl{left:auto;right:-6px;transform:none}
+.pin.target.below .lbl{bottom:auto;top:calc(100% + 12px)}   /* pins near the top edge: label under the pin */
 .pin.yah .star{display:block;width:clamp(18px,1.4vw,26px);height:clamp(18px,1.4vw,26px);color:#1F5FB8;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
 .pin.elev .lbl{position:static;transform:none;display:inline-block;background:#22303E;font-size:clamp(.8rem,1.1vw,1rem)}
 .maplegend{display:flex;gap:1.4rem;flex-wrap:wrap;padding:.6rem 1rem;border-top:3px solid #D5DBE0;color:#3A4652;font-size:clamp(.85rem,1.15vw,1.05rem);font-weight:600}
@@ -487,7 +491,7 @@ const byName = (a,b) => lastName(a.name).localeCompare(lastName(b.name)) || a.na
 /* ---------- Buildings and maps ---------- */
 const BH = "Benton Harbor Campus";
 const BUILDING_NAME = {todd:"Todd Center", main:"Main Building", hanson:"Hanson Technology Center", welch:"Welch Center",
-  mendel:"Mendel Center", beckwith:"Beckwith Hall", southhaven:"South Haven Campus", niles:"Niles Campus", allegan:"Allegan"};
+  mendel:"Mendel Center", beckwith:"Beckwith Hall", southhaven:"South Haven Campus", niles:"Bertrand Innovation Center", allegan:"Allegan Tech Center"};
 /* TODD_MAP_TURNED (data.js) shows the Todd Center plans turned 90 degrees to the right, to
    match the way people face the board. Room positions in data.js stay as measured on the
    printed plan; the map turns them here. */
@@ -501,7 +505,7 @@ const BUILDINGS = {
         {n:1, label:FLOOR_NAME[1], img:"floor-ground.jpg", w:1600, h:2079},
         {n:2, label:FLOOR_NAME[2], img:"floor-second.jpg", w:1600, h:2079}], rooms:{}}
 };
-const MAP_ORDER = ["todd","main","hanson","welch","southhaven"];
+const MAP_ORDER = ["todd","campus","main","hanson","mendel","welch","southhaven"];
 
 function buildingKey(campus, building, room){
   const b = (building || "").toLowerCase(), c = (campus || "").toLowerCase(), r = (room || "").toUpperCase();
@@ -519,8 +523,8 @@ function buildingKey(campus, building, room){
 function campusOf(campus, bkey){
   if (["todd","main","hanson","welch","mendel","beckwith"].includes(bkey)) return BH;
   if (bkey === "southhaven") return "South Haven Campus";
-  if (bkey === "niles") return "Niles Campus";
-  if (bkey === "allegan") return "Allegan";
+  if (bkey === "niles") return "Niles";
+  if (bkey === "allegan") return "Allegan Tech Center";
   const c = (campus || "").trim();
   if (/benton harbor/i.test(c)) return BH;
   return c && !/^[A-Z]-?\d/.test(c) ? c : "";
@@ -551,6 +555,12 @@ function lookupRoom(bkey, room){
     return hit("H" + m[1] + (m[2] || "")) || hit("H" + m[1], !!m[2]);
   }
   if (bkey === "welch"){ const m = r.match(/([AB])-?(\d{3})/); return m ? hit(m[1] + m[2]) : null; }
+  if (bkey === "mendel"){
+    /* The directory writes Mendel rooms as MC-125, MC-F128, F-106B or "Door 1" (the Box Office). */
+    if (/DOOR\s*1\b/.test(r)) return hit("DOOR1");
+    const m = r.replace(/^MC-?(?=F)/, "").match(/^(MC|F)-?(\d{3})([A-Z])?/); if (!m) return null;
+    return hit(m[1] + m[2] + (m[3] || "")) || hit(m[1] + m[2], !!m[3]);
+  }
   if (bkey === "southhaven"){ const m = r.match(/(\d{3})/); return m ? hit(m[1]) : null; }
   return null;
 }
@@ -708,18 +718,29 @@ const onMap = (B, p) => B.turned ? {x: 100 - p.y, y: p.x} : p;
 function pinStyle(B, p, inv){ const q = onMap(B, p); return `left:${pct(q.x,B.crop.x0,B.crop.x1)};top:${pct(q.y,B.crop.y0,B.crop.y1)};--inv:${inv}`; }
 const STAR = '<svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.2 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>';
 
-function mapHTML(bkey, floor, target, targetLabel, noElev){
-  const B = BUILDINGS[bkey];
-  const fl = B.floors.find(f => f.n === floor) || B.floors[0];
-  const isTodd = bkey === "todd";
+/* campusFor: the building (key) to mark on the Benton Harbor campus map, which then gets a
+   "Campus map" tab beside the building's floors. bkey "campus" shows the campus map alone. */
+function mapHTML(bkey, floor, target, targetLabel, noElev, campusFor){
+  const C = BUILDINGS.campus;
+  const withCampus = !!(campusFor && C && C.rooms[campusFor]);
+  const onCampus = !!C && (bkey === "campus" || (withCampus && floor === "campus"));
+  const P = bkey === "campus" ? null : BUILDINGS[bkey];   // the building whose floors are the tabs
+  const destF = target ? target.f : null;                 // the floor the room is on
+  const B = onCampus ? C : P;
+  const fl = onCampus ? C.floors[0] : (B.floors.find(f => f.n === floor) || B.floors[0]);
+  if (onCampus){ target = withCampus ? {...C.rooms[campusFor], f:fl.n} : null; targetLabel = withCampus ? (BUILDING_NAME[campusFor] || "") : ""; }
+  const isTodd = !onCampus && bkey === "todd";
   const tFloor = target ? target.f : null;
-  const wide = fl.w / fl.h > 1.2 && !isTodd;   // zoom in on wide building plans; the Todd Center fits as is
-  if (current.zoom == null) current.zoom = (target && wide) ? 2.4 : 1;
-  const z = (target && tFloor === fl.n) ? current.zoom : 1;
+  const wide = !onCampus && fl.w / fl.h > 1.2 && !isTodd;   // zoom in on wide building plans; the Todd Center fits as is
+  if (current.zoom == null) current.zoom = target ? (B.zoom || (wide ? 2.4 : 1)) : 1;   // B.zoom: start zoomed in on big plans (buildings.json)
+  const z = (!onCampus && target && tFloor === fl.n) ? current.zoom : 1;
   const inv = (1 / z).toFixed(3);
-  const tabs = B.floors.length > 1 ? B.floors.map(f => `<button class="ft" data-floor="${f.n}" aria-pressed="${f.n===fl.n}">${esc(f.label)}${f.n===tFloor?'<span class="tag">Destination</span>':''}${isTodd && f.n===YOU_ARE_HERE.floor && f.n!==tFloor?'<span class="tag" style="background:#1F5FB8">You are here</span>':''}</button>`).join("")
-    : `<div class="ft single">${esc(B.name)}</div>`;
+  let tabs = !P ? `<div class="ft single">${esc(C.name)}</div>`
+    : P.floors.length > 1 || withCampus ? P.floors.map(f => `<button class="ft" data-floor="${f.n}" aria-pressed="${!onCampus && f.n===fl.n}">${esc(f.label)}${f.n===destF?'<span class="tag">Destination</span>':''}${bkey === "todd" && f.n===YOU_ARE_HERE.floor && f.n!==destF?'<span class="tag" style="background:#1F5FB8">You are here</span>':''}</button>`).join("")
+    : `<div class="ft single">${esc(P.name)}</div>`;
+  if (withCampus && P) tabs += `<button class="ft" data-floor="campus" aria-pressed="${onCampus}">Campus map</button>`;
   let pins = "";
+  if (onCampus && C.rooms.todd) pins += `<div class="pin yah" style="${pinStyle(C, C.rooms.todd, inv)}" aria-label="You are here">${STAR}</div>`;
   if (isTodd && target && !noElev && target.f !== YOU_ARE_HERE.floor){
     const e = ROOMS["ELEV"+fl.n];
     if (e) pins += `<div class="pin elev" style="${pinStyle(B, e, inv)}"><span class="lbl">Elevator</span></div>`;
@@ -731,7 +752,7 @@ function mapHTML(bkey, floor, target, targetLabel, noElev){
   if (target && tFloor === fl.n){
     const tq = onMap(B, target);
     const xr = (tq.x - B.crop.x0) / (B.crop.x1 - B.crop.x0);
-    const right = xr > 0.84 ? " right" : "";
+    const right = (xr > 0.84 ? " right" : "") + ((tq.y - B.crop.y0) / (B.crop.y1 - B.crop.y0) < 0.16 ? " below" : "");
     pins += `<div class="pin target${right}${target.approx ? " approx" : ""}" style="${pinStyle(B, target, inv)}"><span class="ring"></span><div class="dot"></div><span class="lbl">${esc(targetLabel)}${target.approx ? " (area)" : ""}</span></div>`;
     origin = `${pct(tq.x,B.crop.x0,B.crop.x1)} ${pct(tq.y,B.crop.y0,B.crop.y1)}`;
   }
@@ -739,13 +760,15 @@ function mapHTML(bkey, floor, target, targetLabel, noElev){
   const icon = full
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-  const zoomBtn = (target && tFloor === fl.n) ? `<button class="mapz" id="mapz">${current.zoom > 1 ? "Zoom out" : "Zoom in"}</button>` : "";
-  const legend = isTodd
+  const zoomBtn = (!onCampus && target && tFloor === fl.n) ? `<button class="mapz" id="mapz">${current.zoom > 1 ? "Zoom out" : "Zoom in"}</button>` : "";
+  const legend = onCampus
+    ? `${target ? '<span><i style="background:var(--red)"></i>Destination</span>' : ""}<span class="yahkey">${STAR}You are here (Todd Center)</span>`
+    : isTodd
     ? `<span><i style="background:var(--red)"></i>Destination</span><span class="yahkey">${STAR}${esc(YOU_ARE_HERE.label)}</span><span><i style="background:#F4B6B6"></i>Severe weather shelter</span>`
     : `<span><i style="background:var(--red)"></i>Destination</span><span><i style="background:#F4B6B6"></i>Severe weather shelter</span><span>${esc(B.name)}</span>`;
   return `<div class="mapcard${full ? " full" : ""}">
     <div class="floortabs">${tabs}${zoomBtn}<button class="mapx" id="mapx">${icon}${full ? "Close map" : "Full screen"}</button></div>
-    <div class="mapstage"><div class="mapbox" data-ar="${fl.w / fl.h}"><div class="mapzoom" style="transform:scale(${z});transform-origin:${origin}"><img alt="${esc(fl.label)} plan of ${esc(B.name)}" src="${esc(fl.img)}">${pins}</div></div></div>
+    <div class="mapstage"><div class="mapbox" data-ar="${fl.w / fl.h}"><div class="mapzoom" style="transform:scale(${z});transform-origin:${origin}"><img alt="${onCampus ? "Map of the Benton Harbor campus" : esc(fl.label) + " plan of " + esc(B.name)}" src="${esc(fl.img)}">${pins}</div></div></div>
     <div class="maplegend">${legend}</div>
   </div>`;
 }
@@ -759,7 +782,7 @@ function fitMaps(){
 }
 window.addEventListener("resize", fitMaps);
 function bindTabs(){
-  document.querySelectorAll(".ft[data-floor]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); current.floor = +b.dataset.floor; render(); }));
+  document.querySelectorAll(".ft[data-floor]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); current.floor = b.dataset.floor === "campus" ? "campus" : +b.dataset.floor; render(); }));
   const x = $("#mapx");
   if (x) x.addEventListener("click", () => { current.full = !current.full; render(); });
   const z = $("#mapz");
@@ -840,10 +863,17 @@ function renderDetail(item){
     <div class="info"><h2>${esc(item.name)}</h2><div class="title">${esc(item.title || "")}</div>
     ${dl ? `<dl>${dl}</dl>` : ""}${note}</div></div>`;
 
+  const campusFor = !inTodd && BUILDINGS.campus && BUILDINGS.campus.rooms[bkey] ? bkey : null;
   if (mapLoc && BUILDINGS[mapLoc.b]){
     if (current.floor == null) current.floor = mapLoc.f;
     const label = item.show || item.room || HELP_DESK;
-    $("#detail").innerHTML = left + mapHTML(mapLoc.b, current.floor, mapLoc, label, !!item.multi);
+    $("#detail").innerHTML = left + mapHTML(mapLoc.b, current.floor, mapLoc, label, !!item.multi, campusFor);
+    $("#detail").style.gridTemplateColumns = "";
+    bindTabs();
+  } else if (campusFor){
+    /* No room on a floor plan: open on the campus map, with the building's floors beside it if we have them. */
+    if (current.floor == null) current.floor = "campus";
+    $("#detail").innerHTML = left + mapHTML(BUILDINGS[bkey] ? bkey : "campus", current.floor, null, "", false, campusFor);
     $("#detail").style.gridTemplateColumns = "";
     bindTabs();
   } else {
@@ -853,6 +883,8 @@ function renderDetail(item){
 }
 
 const MAP_INFO = {
+  campus: `<div class="dir">The star shows the Todd Center, where you are, at the south end of campus between Parking Lots 1 and 2.</div></div>
+    <div class="info"><h2>Buildings</h2><ul><li><b>Hanson Technology Center:</b> just north of the Todd Center</li><li><b>Main Building:</b> north, on the pond</li><li><b>Mendel Center:</b> northeast, past Parking Lot 2</li><li><b>Beckwith Hall:</b> west, across Parking Lot 1</li><li><b>Welch Center:</b> far north, by Parking Lot 5</li></ul></div>`,
   todd: `<div class="dir">Room numbers starting with 1 are on the ground floor. Room numbers starting with 2 are on the second floor. Take the elevator or the spiral stairs in the lobby between floors.</div></div>
     <div class="info"><h2>What's where</h2><ul>
       <li><b>Ground floor:</b> Career &amp; Workforce Education offices (1201 to 1215), Student Commons, classrooms 1303 to 1413</li>
@@ -1398,7 +1430,7 @@ function renderCalendar(){
 
 /* Auto-update: reload when index.html or data.js changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.15.2";
+const KIOSK_VERSION = "2.16.0";
 
 /* Look: THEME in data.js. "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
    Adding ?theme=lmc or ?theme=classic to the kiosk's address overrides it, for previewing. */

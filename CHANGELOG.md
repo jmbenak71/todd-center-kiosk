@@ -8,6 +8,13 @@ Versions use MAJOR.MINOR.PATCH. The current version shows in the kiosk footer an
 
 When you release a change, update `KIOSK_VERSION`, add an entry here, and start the commit message with the version, for example `v2.0.1: fix room for Financial Aid`.
 
+## v2.16.0 (2026-12-11)
+- New: Mendel Center floor plans (first, second and third floor, from the Mendel Center emergency plans). Rooms listed in the directory (such as MC-125, F127, F128, F129B, F-106B and the Box Office at Door 1) get a pin
+- New: Benton Harbor campus map (from the campus wayfinding map, updated 4-22-24). Anyone in another Benton Harbor building gets a Campus map tab next to the floor plans, with the Todd Center starred and their building marked. People with no room on a plan (and everyone in Beckwith Hall) open on the campus map
+- The Building map screen lists the campus map and the Mendel Center
+- Directions for every building outside the Todd Center, like the Welch Center has: written directions plus a "Directions on your phone" QR code that opens Google Maps. Walking directions for the Main Building, Hanson Technology Center, Mendel Center and Beckwith Hall; driving directions for the South Haven Campus, the Bertrand Innovation Center in Niles and the Allegan Tech Center (`BUILDING_DIRECTIONS` in `data.js`)
+- The Niles and Allegan locations show as the Bertrand Innovation Center and the Allegan Tech Center
+
 ## v2.15.2 (2026-12-11)
 - Fixed: on the Clevertouch (its browser runs at about 1280x720), the "Host your event here" box was cut off at the bottom of Today's events when there were no events. On shorter screens the box is now more compact and leaves out the web address (the QR code links to the same page)
 

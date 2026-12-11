@@ -8,6 +8,9 @@ Versions use MAJOR.MINOR.PATCH. The current version shows in the kiosk footer an
 
 When you release a change, update `KIOSK_VERSION`, add an entry here, and start the commit message with the version, for example `v2.0.1: fix room for Financial Aid`.
 
+## v2.15.2 (2026-12-11)
+- Fixed: on the Clevertouch (its browser runs at about 1280x720), the "Host your event here" box was cut off at the bottom of Today's events when there were no events. On shorter screens the box is now more compact and leaves out the web address (the QR code links to the same page)
+
 ## v2.15.1 (2026-12-10)
 - Start screen button now reads "Touch here to search people, places or Career and Workforce academic programs"
 

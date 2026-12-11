@@ -208,6 +208,15 @@ main{overflow:hidden;position:relative}
 .ev-promo b{display:block;font-size:clamp(.95rem,min(1.3vw,2.2vh),1.3rem);line-height:1.3}
 .ev-promo .url{margin-top:.35rem;font-weight:600;font-size:clamp(.8rem,min(1vw,1.8vh),1.05rem);line-height:1.3;opacity:.9}
 .ev-empty{padding:clamp(.4rem,1.2vh,1rem) .5rem;font-size:clamp(1.1rem,1.6vw,1.4rem);color:var(--muted);line-height:1.4}
+/* Shorter screens (the Clevertouch browser runs at about 1280x720): keep "Host your event here" whole.
+   The web address is left out there; the QR code does the same job. */
+@media (max-height:820px){
+  .ev-empty{font-size:clamp(.95rem,min(1.3vw,2.4vh),1.2rem);line-height:1.3;padding:.3rem .5rem}
+  .ev-promo{gap:.8rem;padding:.6rem .8rem}
+  .ev-promo img{width:clamp(72px,12vh,120px)}
+  .ev-promo h3{margin-bottom:.25rem}
+  .ev-promo .url{display:none}
+}
 
 /* Home sizing fix: scale with screen height too, never let tiles shrink below their text */
 .search-launch{font-size:clamp(1.1rem,min(1.8vw,3.2vh),2rem);padding:clamp(.8rem,min(1.4vw,2.4vh),1.4rem) clamp(1rem,1.8vw,1.8rem)}
@@ -1389,7 +1398,7 @@ function renderCalendar(){
 
 /* Auto-update: reload when index.html or data.js changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.15.1";
+const KIOSK_VERSION = "2.15.2";
 
 /* Look: THEME in data.js. "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
    Adding ?theme=lmc or ?theme=classic to the kiosk's address overrides it, for previewing. */

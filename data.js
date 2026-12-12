@@ -92,12 +92,20 @@ const VIDEO_LINK = "https://www.lakemichigancollege.edu/contact-us";
 const VIDEO_LINK_TITLE = "Questions about our programs?";
 
 /* Partner box on the welcome screen: logo, text, and a QR code for url.
-   Set to null to remove it. */
+   Set to null to remove it.
+   site: touching the box opens this website inside the kiosk ("" = QR code only).
+   mode: how the kiosk gets the site's pages
+     "auto" - the full site if the site allows it (see docs/berrientalent-web-team.md),
+              otherwise rebuilt from the site's content feed. Switches on its own.
+     "full" - only the full site
+     "text" - only the rebuilt pages */
 const PARTNER = {
   name: "Berrien Talent Collaborative",
   logo: "media/berrien-talent-collaborative.png",
   text: "Visit the Berrien Talent Collaborative online.",
-  url: "https://berrientalent.org/"
+  url: "https://berrientalent.org/",
+  site: "https://berrientalent.org/",
+  mode: "auto"
 };
 
 /* ---------- Directions to other buildings ----------

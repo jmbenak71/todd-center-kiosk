@@ -282,7 +282,9 @@ main{overflow:hidden;position:relative}
 
 /* Programs: the LMC program finder in a frame */
 .view.progview{display:flex;flex-direction:column;padding:0;overflow:hidden;background:#fff}
-#prog-frame{flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff}
+#prog-frame,#ptn-frame{flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff}
+.ptnmsg{display:flex;align-items:center;gap:1.5rem;max-width:60rem}
+.ptnmsg .qrbox{flex:none;width:180px;line-height:0}.ptnmsg .qrbox svg{width:100%;height:auto}
 .progmsg{margin:auto;padding:2rem;font-size:clamp(1.3rem,2.2vw,2rem);font-weight:700;color:var(--muted);text-align:center;max-width:40rem}
 #prog-kbd{flex:0 0 auto;border-radius:0;border-top:3px solid var(--line);background:var(--bg)}
 .k.done{background:var(--red);color:#fff}
@@ -424,6 +426,11 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
       <p class="progmsg" id="prog-msg"></p>
       <iframe id="prog-frame" class="hidden" title="Lake Michigan College programs"></iframe>
       <div class="kbd hidden" id="prog-kbd"></div>
+    </section>
+
+    <section class="view progview hidden" id="v-partner">
+      <p class="progmsg ptnmsg" id="ptn-msg"></p>
+      <iframe id="ptn-frame" class="hidden" title="Berrien Talent Collaborative website"></iframe>
     </section>
 
     <section class="view hidden" id="v-detail"><div class="detail" id="detail"></div></section>
@@ -636,7 +643,7 @@ function go(state, push=true){
   $("#back").disabled = stack.length === 0;
 }
 function back(){ if (stack.length){ current = stack.pop(); render(); $("#back").disabled = stack.length === 0; } }
-function goHome(){ stack = []; current = {view:"home"}; query = ""; progShown = null; render(); $("#back").disabled = true; }
+function goHome(){ stack = []; current = {view:"home"}; query = ""; progShown = null; ptnShown = null; render(); $("#back").disabled = true; }
 
 /* ---------- Lists ---------- */
 const shortBuilding = it => it.bkey === "southhaven" ? "South Haven" : it.bkey === "niles" ? "Niles" :
@@ -1013,6 +1020,7 @@ function render(){
     const items = [...DIR.filter(d => d.kind === "office" && d.bkey === "todd").sort((a,b) => a.name.localeCompare(b.name)), ...PLACES.map(p => ({...p, kind:"place", bkey:"todd", campus:BH, buildingName:"Todd Center"}))];
     renderList("Offices & rooms", "Everything in the Todd Center", items, {search:"places"});
   } else if (s.view === "programs") renderPrograms();
+  else if (s.view === "partner") renderPartner();
   else if (s.view === "campus"){
     const offices = DIR.filter(d => d.kind === "office" && d.bkey !== "todd");
     renderList("Elsewhere on campus", "Offices in other buildings and at other campuses", grouped(offices, (a,b) => a.name.localeCompare(b.name)), {search:"campus", loading:!dirLoaded});
@@ -1113,6 +1121,148 @@ $("#prog-kbd").addEventListener("click", e => {
   else if (q.value.length < 40) q.value += k.toLowerCase();
   q.dispatchEvent(new q.ownerDocument.defaultView.Event("input", {bubbles:true}));
 });
+
+/* ---------- Partner site (Berrien Talent Collaborative) ----------
+   Touching the partner box on the start screen shows PARTNER.site inside the kiosk.
+   Two ways to get a page (PARTNER.mode in data.js):
+   1. "full": the real page, exactly as the site shows it. This needs the site to allow
+      the kiosk to read it (docs/berrientalent-web-team.md). Like Programs, the page goes in
+      a same-origin frame so the kiosk can turn off outside links and see touches.
+   2. "text": rebuilt from the site's WordPress content feed (which already allows it): the
+      site's menu, banner photo, title and page content, in the site's own styles.
+   "auto" tries 1 and falls back to 2, so the kiosk switches to the full site on its own as
+   soon as the web team adds the setting. */
+const PTN = typeof PARTNER === "object" && PARTNER && PARTNER.site ? PARTNER : null;
+const PTN_CSS = `
+a[href^="mailto:"],a[href^="tel:"],a.ptn-out{color:inherit!important;text-decoration:none!important;pointer-events:none;cursor:default}
+a[href*="/request-info"],.wp-block-navigation__responsive-container-open,.skip-link,#wpadminbar{display:none!important}
+html{-webkit-user-select:none;user-select:none;scroll-behavior:smooth}`;
+/* Option 2's own frame around the page content: the site's header bar and banner. */
+const PTN_TEXT_CSS = `
+body{margin:0}
+.ptn-head{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:2rem;
+  padding:.6rem var(--wp--preset--spacing--40,2rem);color:#fff;
+  background:linear-gradient(270deg,rgb(28,40,87) 0%,rgb(19,71,127) 57%,rgb(15,131,144) 100%)}
+.ptn-head img{display:block;height:64px;width:auto}
+.ptn-head nav{display:flex;flex-wrap:wrap;gap:.4rem 2.2rem}
+.ptn-head nav a{color:#fff;text-decoration:none;font-family:var(--wp--preset--font-family--open-sans);font-weight:600;
+  text-transform:uppercase;font-size:1.2rem;padding:.4rem 0}
+.ptn-head nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.ptn-hero{min-height:400px}
+.ptn-hero.noimg{background:linear-gradient(270deg,rgb(28,40,87) 0%,rgb(19,71,127) 57%,rgb(15,131,144) 100%)}
+.ptn-hero .wp-block-cover__inner-container{display:flex;align-items:center;justify-content:center;min-height:400px}
+.ptn-hero h1{color:#fff;text-align:center;margin:0;padding:2rem}`;
+const PTN_STYLES = ["wp-includes/blocks/navigation/style.min.css", "wp-content/plugins/plethora-tabs-accordions/build/style-index.css",
+  "wp-content/themes/twentytwentyfive/style.css", "wp-content/themes/btc-theme/style.css"];
+const ptnHour = () => Math.floor(Date.now() / 3600000);   // ask for a fresh copy at least once an hour
+let ptnShown = null, ptnNav = null, ptnLogo = null, ptnFullRetry = 0;
+
+function ptnFinish(doc, url){
+  doc.querySelectorAll("iframe").forEach(f => f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation"));   // videos play but can't open windows
+  doc.querySelectorAll("a[href]").forEach(a => { if (!ptnInternal(a.href)) a.classList.add("ptn-out"); });
+  const base = doc.querySelector("base") || doc.createElement("base"); base.href = url; doc.head.prepend(base);
+  const st = doc.createElement("style"); st.textContent = PTN_CSS; doc.head.append(st);
+  return "<!DOCTYPE html>" + doc.documentElement.outerHTML;
+}
+function ptnInternal(href){
+  try {
+    const u = new URL(href, PTN.site), s = new URL(PTN.site);
+    return u.host === s.host && !/^\/(wp-admin|wp-login|wp-json|request-info)/.test(u.pathname) && !/\.(pdf|docx?|xlsx?|zip)$/i.test(u.pathname);
+  } catch(_){ return false; }
+}
+async function ptnFull(url){
+  const res = await fetch(url + (url.includes("?") ? "&" : "?") + "kiosk=" + ptnHour(), {cache:"no-cache"});   // fails if the site doesn't allow it yet
+  if (!res.ok) throw new Error("Partner site " + res.status);
+  const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+  doc.querySelectorAll('script[type="module"],script[type="importmap"]').forEach(s => s.remove());   // the phone-size menu's scripts; the kiosk hides that menu
+  return ptnFinish(doc, url);
+}
+async function ptnJSON(path){
+  const res = await fetch(new URL("wp-json/wp/v2/" + path + (path.includes("?") ? "&" : "?") + "_k=" + ptnHour(), PTN.site), {cache:"no-cache"});
+  if (!res.ok) throw new Error("Partner feed " + res.status);
+  return res.json();
+}
+async function ptnText(url){
+  const site = new URL(PTN.site), u = new URL(url);
+  const slug = u.pathname.replace(/^\/+|\/+$/g, "").split("/").pop() || "home";
+  const [pages, nav] = await Promise.all([ptnJSON("pages?slug=" + encodeURIComponent(slug) + "&_embed=wp:featuredmedia"),
+    ptnNav || ptnJSON("navigation?_fields=content").catch(() => [])]);
+  ptnNav = nav;
+  if (ptnLogo == null) ptnLogo = await fetch(new URL("wp-json/?_fields=site_logo", site)).then(r => r.json())   // the site's own logo
+    .then(r => r.site_logo ? ptnJSON("media/" + r.site_logo + "?_fields=source_url") : {}).then(m => m.source_url || "").catch(() => "");
+  const p = pages[0];
+  if (!p) throw new Error("No page " + slug);
+  const img = p._embedded && p._embedded["wp:featuredmedia"] && p._embedded["wp:featuredmedia"][0];
+  const title = slug === "home" ? (PTN.name || p.title.rendered) : p.title.rendered;
+  const kiosk = n => new URL(n, location.href).href;
+  const menu = new DOMParser().parseFromString(`<div>${(nav[0] && nav[0].content.rendered) || ""}</div>`, "text/html");
+  const links = [...menu.querySelectorAll("a[href]")].map(a => {
+    const here = new URL(a.href, site).pathname.replace(/\/+$/, "") === u.pathname.replace(/\/+$/, "");
+    return `<a href="${esc(a.getAttribute("href"))}"${here ? ' aria-current="page"' : ""}>${esc(a.textContent.trim())}</a>`;
+  }).join("");
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+    ${PTN_STYLES.map(s => `<link rel="stylesheet" href="${esc(new URL(s, site).href)}">`).join("")}
+    <link rel="stylesheet" href="${esc(kiosk("media/btc-site.css"))}"><style>${PTN_TEXT_CSS}</style></head>
+    <body class="page wp-theme-twentytwentyfive wp-child-theme-btc-theme page-${esc(slug)}"><div class="wp-site-blocks">
+    <header class="ptn-head"><a href="${esc(site.href)}"><img src="${esc(ptnLogo || kiosk(PTN.logo || ""))}" alt="${esc(PTN.name || "")}"></a><nav aria-label="Navigation">${links}</nav></header>
+    <header class="wp-block-cover alignfull ptn-hero${img ? "" : " noimg"}" style="margin:0;padding:0">
+      ${img ? `<span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><img class="wp-block-cover__image-background" alt="${esc(img.alt_text || "")}" src="${esc(img.source_url)}" data-object-fit="cover">` : ""}
+      <div class="wp-block-cover__inner-container"><h1 class="wp-block-post-title">${title}</h1></div></header>
+    <div class="entry-content alignfull wp-block-post-content has-global-padding is-layout-constrained wp-block-post-content-is-layout-constrained">${p.content.rendered}</div>
+    </div></body></html>`;
+  return ptnFinish(new DOMParser().parseFromString(html, "text/html"), url);
+}
+async function ptnLoad(page){
+  const url = new URL(page || "", PTN.site).href.split("#")[0];
+  const mode = PTN.mode || "auto";
+  if (mode === "full" || (mode === "auto" && Date.now() >= ptnFullRetry)){
+    try { return {html: await ptnFull(url), mode:"full"}; }
+    catch (err){ if (mode === "full") throw err; ptnFullRetry = Date.now() + 3600000; }   // not allowed yet: try the full site again in an hour
+  }
+  return {html: await ptnText(url), mode:"text"};
+}
+function renderPartner(){
+  show("partner");
+  const page = current.page || "";
+  const f = $("#ptn-frame"), msg = $("#ptn-msg");
+  if (ptnShown === page && !f.classList.contains("hidden")) return;
+  ptnShown = page;
+  msg.innerHTML = "Loading…"; msg.classList.remove("hidden"); f.classList.add("hidden");
+  ptnLoad(page).then(({html, mode}) => {
+    if (ptnShown !== page) return;
+    f.dataset.mode = mode;
+    f.onload = () => {
+      if (ptnShown !== page) return;
+      msg.classList.add("hidden"); f.classList.remove("hidden");
+      ptnWire(f.contentDocument, (page.split("#")[1] || ""));
+    };
+    f.srcdoc = html;
+  }).catch(err => {
+    console.warn("Partner site load failed:", err.message || err);
+    if (ptnShown !== page) return;
+    ptnShown = null;
+    const svg = qrSVG(PTN.url || PTN.site, "QR code for " + (PTN.name || "their") + " website");
+    msg.innerHTML = `${svg ? `<span class="qrbox">${svg}</span>` : ""}<span>The ${esc(PTN.name || "partner")} website isn't available on the kiosk right now. Scan the code to visit it on your phone.</span>`;
+  });
+}
+function ptnWire(d, hash){
+  ["pointerdown","keydown"].forEach(ev => d.addEventListener(ev, resetIdle, {passive:true}));
+  d.addEventListener("submit", e => e.preventDefault(), true);
+  d.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    e.preventDefault();
+    const raw = a.getAttribute("href");
+    if (raw.startsWith("#")){ const el = d.getElementById(decodeURIComponent(raw.slice(1))); if (el) el.scrollIntoView({block:"start"}); return; }
+    if (!ptnInternal(a.href)) return;
+    const u = new URL(a.href), s = new URL(PTN.site);
+    const page = (u.pathname + u.hash).replace(s.pathname, "");
+    if (page.split("#")[0] !== (current.page || "").split("#")[0]) go({view:"partner", page});
+    else if (u.hash){ const el = d.getElementById(decodeURIComponent(u.hash.slice(1))); if (el) el.scrollIntoView({block:"start"}); }
+    else d.defaultView.scrollTo(0, 0);
+  }, true);
+  if (hash){ const el = d.getElementById(decodeURIComponent(hash)); if (el) el.scrollIntoView({block:"start"}); }
+}
 
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
   const v = b.dataset.go;
@@ -1430,7 +1580,7 @@ function renderCalendar(){
 
 /* Auto-update: reload when index.html or data.js changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.16.0";
+const KIOSK_VERSION = "2.17.0";
 
 /* Look: THEME in data.js. "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
    Adding ?theme=lmc or ?theme=classic to the kiosk's address overrides it, for previewing. */
@@ -1498,7 +1648,7 @@ const PARTNER_INFO = typeof PARTNER === "object" && PARTNER && PARTNER.url ? PAR
 if (PARTNER_INFO){
   const svg = qrSVG(PARTNER_INFO.url, "QR code for " + (PARTNER_INFO.name || "their") + " website");
   $("#a-partner").innerHTML = `${PARTNER_INFO.logo ? `<img src="${esc(PARTNER_INFO.logo)}" alt="${esc(PARTNER_INFO.name || "")} logo">` : ""}
-    <div class="txt"><b>${esc(PARTNER_INFO.text || PARTNER_INFO.name || "")}</b><span>Scan with your phone camera to visit their website.</span></div>
+    <div class="txt"><b>${esc(PARTNER_INFO.text || PARTNER_INFO.name || "")}</b><span>${PTN ? "Touch to explore it here, or scan to visit on your phone." : "Scan with your phone camera to visit their website."}</span></div>
     ${svg ? `<div class="qrbox">${svg}</div>` : ""}`;
   $("#a-partner").classList.remove("hidden");
 }
@@ -1525,7 +1675,10 @@ $("#attract").addEventListener("click", e => {
     else if (e.target.closest(".ev:not(.noroom)")){ hideAttract(); resetIdle(); }
     return;
   }
-  if (e.target.closest("#a-partner")) return;   // people scan this box; a touch here shouldn't start the kiosk
+  if (e.target.closest("#a-partner")){   // opens the partner's website in the kiosk (PARTNER.site), or does nothing: people scan this box
+    if (PTN){ hideAttract(); resetIdle(); goHome(); go({view:"partner"}); }
+    return;
+  }
   hideAttract(); resetIdle();
 });
 playVideo();

@@ -8,6 +8,11 @@ Versions use MAJOR.MINOR.PATCH. The current version shows in the kiosk footer an
 
 When you release a change, update `KIOSK_VERSION`, add an entry here, and start the commit message with the version, for example `v2.0.1: fix room for Financial Aid`.
 
+## v2.17.0 (2026-12-12)
+- New: touching the Berrien Talent Collaborative box on the start screen opens berrientalent.org inside the kiosk. Pages within the site work and go on the Back stack; links that leave the site, email links and the Request Info form are turned off, and touches keep the kiosk from timing out
+- Two ways to show it (`PARTNER.mode` in `data.js`). "auto" (the default) shows the full site once the site allows it (`docs/berrientalent-web-team.md` is the note for LMC's web team), and until then rebuilds each page from the site's WordPress content feed: the site's menu, banner photo, title and content, in its own styles (`media/btc-site.css`)
+- If the site can't be reached, the kiosk shows its QR code instead
+
 ## v2.16.0 (2026-12-11)
 - New: Mendel Center floor plans (first, second and third floor, from the Mendel Center emergency plans). Rooms listed in the directory (such as MC-125, F127, F128, F129B, F-106B and the Box Office at Door 1) get a pin
 - New: Benton Harbor campus map (from the campus wayfinding map, updated 4-22-24). Anyone in another Benton Harbor building gets a Campus map tab next to the floor plans, with the Todd Center starred and their building marked. People with no room on a plan (and everyone in Beckwith Hall) open on the campus map

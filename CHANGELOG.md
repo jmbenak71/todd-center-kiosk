@@ -8,6 +8,10 @@ Versions use MAJOR.MINOR.PATCH. The current version shows in the kiosk footer an
 
 When you release a change, update `KIOSK_VERSION`, add an entry here, and start the commit message with the version, for example `v2.0.1: fix room for Financial Aid`.
 
+## v2.17.1 (2026-12-12)
+- Berrien Talent Collaborative site: touching an email address shows a QR code that opens a new email to that address on the visitor's phone
+- The rebuilt pages end with a Contact Us section (address, phone, Craig@ and jbauer@ emails) from `PARTNER.contact` in `data.js`, since the site's footer isn't in its content feed
+
 ## v2.17.0 (2026-12-12)
 - New: touching the Berrien Talent Collaborative box on the start screen opens berrientalent.org inside the kiosk. Pages within the site work and go on the Back stack; links that leave the site, email links and the Request Info form are turned off, and touches keep the kiosk from timing out
 - Two ways to show it (`PARTNER.mode` in `data.js`). "auto" (the default) shows the full site once the site allows it (`docs/berrientalent-web-team.md` is the note for LMC's web team), and until then rebuilds each page from the site's WordPress content feed: the site's menu, banner photo, title and content, in its own styles (`media/btc-site.css`)

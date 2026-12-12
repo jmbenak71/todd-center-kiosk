@@ -105,7 +105,14 @@ const PARTNER = {
   text: "Visit the Berrien Talent Collaborative online.",
   url: "https://berrientalent.org/",
   site: "https://berrientalent.org/",
-  mode: "auto"
+  mode: "auto",
+  /* Shown at the bottom of the rebuilt pages (the full site shows its own footer).
+     Copied from the site's footer; update here if it changes there. */
+  contact: {
+    address: "2755 E Napier Ave, Benton Harbor, MI 49022 · Todd Center Room 2202",
+    phone: "(269) 927-1000",
+    emails: ["Craig@lakemichigancollege.edu", "jbauer@lakemichigancollege.edu"]
+  }
 };
 
 /* ---------- Directions to other buildings ----------

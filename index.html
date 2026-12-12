@@ -283,6 +283,7 @@ main{overflow:hidden;position:relative}
 /* Programs: the LMC program finder in a frame */
 .view.progview{display:flex;flex-direction:column;padding:0;overflow:hidden;background:#fff}
 #prog-frame,#ptn-frame{flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff}
+
 .ptnmsg{display:flex;align-items:center;gap:1.5rem;max-width:60rem}
 .ptnmsg .qrbox{flex:none;width:180px;line-height:0}.ptnmsg .qrbox svg{width:100%;height:auto}
 .progmsg{margin:auto;padding:2rem;font-size:clamp(1.3rem,2.2vw,2rem);font-weight:700;color:var(--muted);text-align:center;max-width:40rem}
@@ -431,6 +432,7 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
     <section class="view progview hidden" id="v-partner">
       <p class="progmsg ptnmsg" id="ptn-msg"></p>
       <iframe id="ptn-frame" class="hidden" title="Berrien Talent Collaborative website"></iframe>
+      <div class="contact hidden" id="ptn-qr"></div>
     </section>
 
     <section class="view hidden" id="v-detail"><div class="detail" id="detail"></div></section>
@@ -1134,7 +1136,7 @@ $("#prog-kbd").addEventListener("click", e => {
    soon as the web team adds the setting. */
 const PTN = typeof PARTNER === "object" && PARTNER && PARTNER.site ? PARTNER : null;
 const PTN_CSS = `
-a[href^="mailto:"],a[href^="tel:"],a.ptn-out{color:inherit!important;text-decoration:none!important;pointer-events:none;cursor:default}
+a[href^="tel:"],a.ptn-out:not([href^="mailto:"]){color:inherit!important;text-decoration:none!important;pointer-events:none;cursor:default}
 a[href*="/request-info"],.wp-block-navigation__responsive-container-open,.skip-link,#wpadminbar{display:none!important}
 html{-webkit-user-select:none;user-select:none;scroll-behavior:smooth}`;
 /* Option 2's own frame around the page content: the site's header bar and banner. */
@@ -1151,7 +1153,12 @@ body{margin:0}
 .ptn-hero{min-height:400px}
 .ptn-hero.noimg{background:linear-gradient(270deg,rgb(28,40,87) 0%,rgb(19,71,127) 57%,rgb(15,131,144) 100%)}
 .ptn-hero .wp-block-cover__inner-container{display:flex;align-items:center;justify-content:center;min-height:400px}
-.ptn-hero h1{color:#fff;text-align:center;margin:0;padding:2rem}`;
+.ptn-hero h1{color:#fff;text-align:center;margin:0;padding:2rem}
+.ptn-foot{margin-top:3rem;padding:2.5rem var(--wp--preset--spacing--40,2rem);color:#fff;text-align:center;
+  background:linear-gradient(270deg,rgb(28,40,87) 0%,rgb(19,71,127) 57%,rgb(15,131,144) 100%)}
+.ptn-foot h2{color:#fff;margin:0 0 1rem}
+.ptn-foot p{margin:.4rem 0;font-size:1.15rem;font-weight:400}
+.ptn-foot a{color:#fff;text-decoration:underline;text-underline-offset:.2em;font-weight:600}`;
 const PTN_STYLES = ["wp-includes/blocks/navigation/style.min.css", "wp-content/plugins/plethora-tabs-accordions/build/style-index.css",
   "wp-content/themes/twentytwentyfive/style.css", "wp-content/themes/btc-theme/style.css"];
 const ptnHour = () => Math.floor(Date.now() / 3600000);   // ask for a fresh copy at least once an hour
@@ -1209,9 +1216,31 @@ async function ptnText(url){
       ${img ? `<span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><img class="wp-block-cover__image-background" alt="${esc(img.alt_text || "")}" src="${esc(img.source_url)}" data-object-fit="cover">` : ""}
       <div class="wp-block-cover__inner-container"><h1 class="wp-block-post-title">${title}</h1></div></header>
     <div class="entry-content alignfull wp-block-post-content has-global-padding is-layout-constrained wp-block-post-content-is-layout-constrained">${p.content.rendered}</div>
+    ${ptnFooter()}
     </div></body></html>`;
   return ptnFinish(new DOMParser().parseFromString(html, "text/html"), url);
 }
+/* The site's footer isn't in its content feed, so the rebuilt pages end with the contact
+   details from PARTNER.contact in data.js. (The full site shows its own footer.) */
+function ptnFooter(){
+  const c = PTN.contact; if (!c) return "";
+  const emails = (c.emails || []).map(e => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join("<br>");
+  return `<footer class="ptn-foot"><h2>Contact Us</h2>${c.address ? `<p>${esc(c.address)}</p>` : ""}${c.phone ? `<p>${esc(c.phone)}</p>` : ""}${emails ? `<p>${emails}</p>` : ""}</footer>`;
+}
+/* Email links can't open a mail program on the kiosk, so they show a QR code people can
+   scan to write the email on their phone. */
+function ptnEmailQR(href){
+  const addr = decodeURIComponent(href.replace(/^mailto:/i, "").split("?")[0]);
+  const svg = qrSVG(href, "QR code to email " + addr);
+  if (!svg) return;
+  $("#ptn-qr").innerHTML = `<div class="card"><div class="qrbox">${svg}</div><div>
+    <h2>Send an email</h2><p>Scan with your phone camera to write an email to:</p>
+    <p class="url">${esc(addr)}</p>
+    <div class="qrbtns"><button class="close" data-close>Close</button></div></div></div>`;
+  $("#ptn-qr").classList.remove("hidden");
+}
+$("#ptn-qr").addEventListener("click", e => { if (e.target.closest("[data-close]") || !e.target.closest(".card")) $("#ptn-qr").classList.add("hidden"); });
+
 async function ptnLoad(page){
   const url = new URL(page || "", PTN.site).href.split("#")[0];
   const mode = PTN.mode || "auto";
@@ -1223,6 +1252,7 @@ async function ptnLoad(page){
 }
 function renderPartner(){
   show("partner");
+  $("#ptn-qr").classList.add("hidden");
   const page = current.page || "";
   const f = $("#ptn-frame"), msg = $("#ptn-msg");
   if (ptnShown === page && !f.classList.contains("hidden")) return;
@@ -1254,6 +1284,7 @@ function ptnWire(d, hash){
     e.preventDefault();
     const raw = a.getAttribute("href");
     if (raw.startsWith("#")){ const el = d.getElementById(decodeURIComponent(raw.slice(1))); if (el) el.scrollIntoView({block:"start"}); return; }
+    if (/^mailto:/i.test(raw)) return ptnEmailQR(raw);
     if (!ptnInternal(a.href)) return;
     const u = new URL(a.href), s = new URL(PTN.site);
     const page = (u.pathname + u.hash).replace(s.pathname, "");
@@ -1580,7 +1611,7 @@ function renderCalendar(){
 
 /* Auto-update: reload when index.html or data.js changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.17.0";
+const KIOSK_VERSION = "2.17.1";
 
 /* Look: THEME in data.js. "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
    Adding ?theme=lmc or ?theme=classic to the kiosk's address overrides it, for previewing. */

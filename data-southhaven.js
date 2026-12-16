@@ -17,7 +17,7 @@ const SITE = {
   shortName: "South Haven",                // the "South Haven / All of LMC" switch
   campus: "South Haven Campus",            // campus name as the directory writes it
   inHome: "at the South Haven Campus",     // "No events are scheduled at the South Haven Campus today."
-  subtitle: "Lake Michigan College, 125 Veterans Blvd., South Haven",
+  subtitle: "Lake Michigan College, 125 Veterans Blvd., South Haven, MI 49090",
   startText: "Touch here to search people, places or academic programs",
 
   /* Events come from the LMC calendar automatically (South Haven rooms, written LMCSH-SH...). */
@@ -28,8 +28,10 @@ const SITE = {
 
   /* Where people go for help. HELP_DESK is a room number on the map ("" = none). */
   HELP_DESK: "",
-  helpPhrase: "a member of the LMC staff",
-  FOOTER_HELP: "For help, call Lake Michigan College at (269) 927-1000.",
+  helpPhrase: "the South Haven Campus office at (269) 637-7500",
+  /* The \u codes keep phone numbers and hours from splitting across lines:
+     \u2011 is a hyphen, \u00a0 a space, \u2013 a dash (\u2060 on each side keeps it attached). */
+  FOOTER_HELP: "For help, call or text (269) 637\u20117500 or toll\u2011free 1\u2011800\u2011252\u20111562. Mon\u2013Thu\u00a08\u00a0a.m.\u2060\u2013\u20605\u00a0p.m., Fri\u00a08\u00a0a.m.\u2060\u2013\u20604\u00a0p.m.",
 
   /* The partner box (Berrien Talent) is not shown at South Haven. */
   PARTNER: null,

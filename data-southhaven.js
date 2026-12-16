@@ -20,6 +20,10 @@ const SITE = {
   subtitle: "Lake Michigan College, 125 Veterans Blvd., South Haven, MI 49090",
   startText: "Touch here to search people, places or academic programs",
 
+  /* Look of this kiosk: "lmc" for the LMC brand look (red, navy, Open Sans, LMC logo),
+     or "" for the original look. The Todd Center kiosk uses THEME in data.js. */
+  THEME: "lmc",
+
   /* Events come from the LMC calendar automatically (South Haven rooms, written LMCSH-SH...). */
   eventsFile: "events-southhaven.json",
   upcomingFile: "upcoming-southhaven.json",

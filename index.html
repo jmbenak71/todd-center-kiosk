@@ -1667,12 +1667,12 @@ function renderCalendar(){
 
 /* Auto-update: reload when index.html, data.js or the campus file changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.18.1";
+const KIOSK_VERSION = "2.18.2";
 
-/* Look: THEME in data.js. "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
+/* Look: THEME in data.js (or SITE.THEME in a campus file such as data-southhaven.js). "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
    Adding ?theme=lmc or ?theme=classic to the kiosk's address overrides it, for previewing. */
 (function applyTheme(){
-  const t = new URLSearchParams(location.search).get("theme") || (typeof THEME === "string" ? THEME : "");
+  const t = new URLSearchParams(location.search).get("theme") || (typeof SITE_CFG.THEME === "string" ? SITE_CFG.THEME : typeof THEME === "string" ? THEME : "");
   if (t !== "lmc") return;
   document.getElementById("theme-css").media = "all";
   document.querySelector('meta[name="theme-color"]').content = "#00437B";

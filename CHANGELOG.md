@@ -8,6 +8,9 @@ Versions use MAJOR.MINOR.PATCH. The current version shows in the kiosk footer an
 
 When you release a change, update `KIOSK_VERSION`, add an entry here, and start the commit message with the version, for example `v2.0.1: fix room for Financial Aid`.
 
+## v2.18.2 (2026-12-16)
+- The South Haven kiosk uses the LMC brand look. Each kiosk has its own look setting: `THEME` in `data.js` for the Todd Center (unchanged) and `THEME` in `data-southhaven.js` for South Haven
+
 ## v2.18.1 (2026-12-16)
 - South Haven kiosk: the footer gives the campus phone, (269) 637-7500 (call or text) or toll-free 1-800-252-1562, and office hours (Mon-Thu 8 a.m.-5 p.m., Fri 8 a.m.-4 p.m.). "Ask for help" messages point to the South Haven Campus office at (269) 637-7500. The address line adds MI 49090
 

@@ -29,13 +29,13 @@ jobs:
           PAUSE_MS: "1500"
       - name: Save upcoming.json if it changed
         run: |
-          if git diff --quiet -- upcoming.json && git ls-files --error-unmatch upcoming.json >/dev/null 2>&1; then
-            echo "No changes to upcoming.json"
+          if git diff --quiet -- upcoming.json upcoming-southhaven.json && git ls-files --error-unmatch upcoming.json upcoming-southhaven.json >/dev/null 2>&1; then
+            echo "No changes to upcoming.json or upcoming-southhaven.json"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add upcoming.json
+          git add upcoming.json upcoming-southhaven.json
           git commit -m "Update upcoming events"
           git pull --rebase
           git push

@@ -8,6 +8,13 @@ Versions use MAJOR.MINOR.PATCH. The current version shows in the kiosk footer an
 
 When you release a change, update `KIOSK_VERSION`, add an entry here, and start the commit message with the version, for example `v2.0.1: fix room for Financial Aid`.
 
+## v2.18.0 (2026-12-16)
+- New: a South Haven Campus kiosk from the same code. Adding `?campus=southhaven` to the kiosk's address (https://jmbenak71.github.io/todd-center-kiosk/?campus=southhaven) makes South Haven the kiosk's building: its header and welcome screen, its people and rooms first, its floor plans with "You are here" just inside Entrance 1, and directions to the Benton Harbor buildings, Niles and Allegan from South Haven
+- South Haven settings are in the new `data-southhaven.js`, which is read after `data.js` and replaces only the Todd Center details (rooms, places, help line, directions, partner box). Everything else (program finder, directory fixes, video) is shared
+- The event Actions now write South Haven events (calendar rooms written `LMCSH-SH...`) to `events-southhaven.json` and `upcoming-southhaven.json` in the same pass as the Todd Center files
+- The Berrien Talent Collaborative box shows only on the Todd Center kiosk
+- The Todd Center kiosk works and looks as before
+
 ## v2.17.2 (2026-12-16)
 - The start screen plays the new English program slideshow video (`media/LMC_CWE_Programs_EN_1080p.mp4`, from Kyle's `kyle_dev` branch) in place of `LMC_CWE_Programs_Display_1080p_v2.mp4`
 

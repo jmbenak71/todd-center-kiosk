@@ -24,16 +24,25 @@ The scheduled update Actions only run on the repository's **default branch** and
 
 Current version: see `CHANGELOG.md` (also shown in the kiosk footer).
 
+## South Haven Campus kiosk
+
+The same kiosk runs at the South Haven Campus. Add `?campus=southhaven` to the address:
+https://jmbenak71.github.io/todd-center-kiosk/?campus=southhaven
+
+It reads `data.js` first, then `data-southhaven.js`, which replaces the Todd Center details: the building and "You are here" mark (just inside Entrance 1), rooms and places, the help line, directions to other buildings, and the partner box (none at South Haven). The program finder, directory fixes, video and other settings in `data.js` are shared by both kiosks. Its events come from calendar rooms written `LMCSH-SH...` and are saved in `events-southhaven.json` and `upcoming-southhaven.json` by the same Actions as the Todd Center's.
+
 ## Files
 
 | File | What it is | Edit it? |
 |---|---|---|
 | `data.js` | Corrections to the directory, program tags, Todd Center rooms and directions, kiosk settings | Yes, this is the file you update |
+| `data-southhaven.js` | South Haven Campus kiosk settings: rooms, places, "You are here", help line, directions | Yes, for the South Haven kiosk |
 | `index.html` | The kiosk app (holds `KIOSK_VERSION`) | Only for design or feature changes |
 | `CHANGELOG.md` | Version history | Add an entry with every release |
 | `directory.json` | People and offices from the LMC website | No, updated nightly by the `Update directory` Action |
 | `events.json` | Today's Todd Center events from the LMC calendar | No, updated every 30 minutes by the `Update Todd Center events` Action |
 | `upcoming.json` | Todd Center events for about the next two months, for the Upcoming events calendar | No, updated nightly by the `Update upcoming events` Action |
+| `events-southhaven.json`, `upcoming-southhaven.json` | The same, for the South Haven Campus | No, updated by the same Actions |
 | `maps/` | Floor plans and room positions for the Main Building, Hanson, Welch, and South Haven | Only if building plans change |
 | `fonts/` | The Overpass font (SIL Open Font License, see `fonts/OFL.txt`) | No |
 | `manifest.webmanifest`, `icons/` | Lets the kiosk be added to the board's home screen as a full-screen app | No |

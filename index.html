@@ -370,8 +370,8 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
   <header>
     <img class="brandlogo" src="media/lmc-logo.png" alt="Lake Michigan College">
     <div class="bldg">
-      <h1>Todd Center</h1>
-      <p>Lake Michigan College, Benton Harbor Campus</p>
+      <h1 id="home-name">Todd Center</h1>
+      <p class="home-sub">Lake Michigan College, Benton Harbor Campus</p>
     </div>
     <div class="clock"><div class="t" id="time"></div><div class="d" id="date"></div></div>
   </header>
@@ -381,8 +381,8 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
       <div class="homegrid">
         <div class="homemain">
       <div class="tiles">
-        <button class="tile" data-go="people"><b>Find a person</b><span>Faculty and staff in the Todd Center, or anyone at LMC</span></button>
-        <button class="tile" data-go="offices"><b>Offices &amp; rooms</b><span>Offices, classrooms, study areas, and meeting rooms in the Todd Center</span></button>
+        <button class="tile" data-go="people"><b>Find a person</b><span id="tile-people">Faculty and staff in the Todd Center, or anyone at LMC</span></button>
+        <button class="tile" data-go="offices"><b>Offices &amp; rooms</b><span id="tile-offices">Offices, classrooms, study areas, and meeting rooms in the Todd Center</span></button>
         <button class="tile" data-go="programs"><b>Programs</b><span>Degrees and certificates at LMC, by area of study</span></button>
         <button class="tile" data-go="campus"><b>Elsewhere on campus</b><span>Financial Aid, Registration, Library, Bookstore, Tutoring</span></button>
       </div>
@@ -419,7 +419,7 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
     </section>
 
     <section class="view hidden" id="v-cal">
-      <div class="vhead"><div><h2>Upcoming events</h2><p>Events in the Todd Center from the LMC calendar. Touch a day to see what's on.</p></div></div>
+      <div class="vhead"><div><h2>Upcoming events</h2><p id="cal-sub">Events in the Todd Center from the LMC calendar. Touch a day to see what's on.</p></div></div>
       <div class="calwrap" id="cal"></div>
     </section>
 
@@ -453,7 +453,7 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
 <div class="attract" id="attract">
   <div class="a-banner">
     <img class="brandlogo" src="media/lmc-logo.png" alt="Lake Michigan College">
-    <div><h1>Welcome to the Todd Center</h1><p>Lake Michigan College, Benton Harbor Campus</p></div>
+    <div><h1 id="welcome-name">Welcome to the Todd Center</h1><p class="home-sub">Lake Michigan College, Benton Harbor Campus</p></div>
     <div class="clockA"><span id="timeA"></span><small id="dateA"></small></div>
   </div>
   <div class="a-body">
@@ -465,7 +465,7 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
         </div>
         <span class="a-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Touch the video to contact us</span>
       </div>
-      <button class="a-start" id="a-start">Touch here to search people, places or Career and Workforce academic programs
+      <button class="a-start" id="a-start"><span id="start-text">Touch here to search people, places or Career and Workforce academic programs</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="a-side">
@@ -482,14 +482,19 @@ footer small{color:var(--muted);font-size:clamp(.85rem,1.1vw,1rem);max-width:40c
 </div>
 
 <script>
-/* Load data.js fresh every time, so an edit (or a new kiosk version) never runs with an old saved copy. */
-document.write('<script src="data.js?_=' + Date.now() + '"><\/script>');
+/* Load data.js fresh every time, so an edit (or a new kiosk version) never runs with an old saved copy.
+   ?campus=southhaven in the address makes this the South Haven kiosk: data-southhaven.js is read
+   after data.js and replaces the Todd Center details. */
+const CAMPUS_FILES = {southhaven: "data-southhaven.js"};
+const DATA_FILES = ["data.js", CAMPUS_FILES[new URLSearchParams(location.search).get("campus")]].filter(Boolean);
+DATA_FILES.forEach(f => document.write('<script src="' + f + '?_=' + Date.now() + '"><\/script>'));
 </script>
 <script src="lib/qrcode.js"></script>
 <script>
-if (typeof PLACES === "undefined" || typeof ROOMS === "undefined" || typeof DIRECTORY_FIX === "undefined"){
-  document.body.innerHTML = '<div style="font:600 1.6rem/1.5 system-ui,sans-serif;padding:3rem;max-width:40ch">The kiosk could not read <b>data.js</b>. The most recent edit to that file has a typo. Undo it in GitHub (History, then revert) and the kiosk will recover.</div>';
-  throw new Error("data.js missing or invalid");
+if (typeof PLACES === "undefined" || typeof ROOMS === "undefined" || typeof DIRECTORY_FIX === "undefined" || (DATA_FILES.length > 1 && typeof SITE === "undefined")){
+  const bad = typeof PLACES === "undefined" || typeof ROOMS === "undefined" || typeof DIRECTORY_FIX === "undefined" ? "data.js" : DATA_FILES[1];
+  document.body.innerHTML = '<div style="font:600 1.6rem/1.5 system-ui,sans-serif;padding:3rem;max-width:40ch">The kiosk could not read <b>' + bad + '</b>. The most recent edit to that file has a typo. Undo it in GitHub (History, then revert) and the kiosk will recover.</div>';
+  throw new Error(bad + " missing or invalid");
 }
 /* ========================================================= */
 const $ = s => document.querySelector(s);
@@ -497,8 +502,46 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const lastName = n => { const p = n.trim().split(/\s+/); return (p.length > 1 ? p[p.length-1] : p[0]).toLowerCase(); };
 const byName = (a,b) => lastName(a.name).localeCompare(lastName(b.name)) || a.name.localeCompare(b.name);
 
-/* ---------- Buildings and maps ---------- */
+/* ---------- Which kiosk this is ----------
+   The Todd Center by default. data-southhaven.js (?campus=southhaven) sets SITE, which
+   replaces the Todd Center's building, rooms, places, help desk, partner and directions. */
 const BH = "Benton Harbor Campus";
+const SITE_CFG = typeof SITE === "object" && SITE ? SITE : {};
+const HOME = SITE_CFG.key || "todd";                       // building key of the kiosk's own building
+const HOME_NAME = SITE_CFG.name || "Todd Center";
+const HOME_SHORT = SITE_CFG.shortName || HOME_NAME;
+const HOME_CAMPUS = SITE_CFG.campus || BH;
+const IN_HOME = SITE_CFG.inHome || "in the " + HOME_NAME;  // for example "in the Todd Center" or "at the South Haven Campus"
+const H_ROOMS = SITE_CFG.ROOMS || ROOMS;
+const H_PLACES = SITE_CFG.PLACES || PLACES;
+const H_YAH = SITE_CFG.YOU_ARE_HERE || YOU_ARE_HERE;
+const H_FLOOR_NAME = SITE_CFG.FLOOR_NAME || FLOOR_NAME;
+const H_HELP_DESK = "HELP_DESK" in SITE_CFG ? SITE_CFG.HELP_DESK : HELP_DESK;
+const HELP_PHRASE = SITE_CFG.helpPhrase || "Career & Workforce Education in " + H_HELP_DESK;
+const H_FOOTER_HELP = "FOOTER_HELP" in SITE_CFG ? SITE_CFG.FOOTER_HELP : (typeof FOOTER_HELP === "string" ? FOOTER_HELP : null);
+const H_PARTNER = "PARTNER" in SITE_CFG ? SITE_CFG.PARTNER : (typeof PARTNER === "object" ? PARTNER : null);
+const FLOOR_CHANGE = SITE_CFG.floorChange || "Take the elevator or the spiral stairs in the lobby.";
+const ROOM_PREFIX = SITE_CFG.roomPrefix || "TC-";
+const ROOM_PATTERN = SITE_CFG.roomPattern || /\b(?:TC[-\s]?)?([12]\d{3})\b/i;
+const EVENTS_FILE = SITE_CFG.eventsFile || "events.json";
+const UPCOMING_FILE = SITE_CFG.upcomingFile || "upcoming.json";
+const STORE = HOME === "todd" ? "toddKiosk" : HOME + "Kiosk";   // saved copies (localStorage), one set per kiosk
+const homeItem = p => ({...p, kind:"place", bkey:HOME, campus:HOME_CAMPUS, buildingName:HOME_NAME});
+(function applySite(){
+  if (HOME === "todd") return;
+  const set = (sel, t) => document.querySelectorAll(sel).forEach(el => { el.textContent = t; });
+  document.title = HOME_NAME + " Directory";
+  set("#home-name", HOME_NAME);
+  set("#welcome-name", "Welcome to the " + HOME_NAME);
+  if (SITE_CFG.subtitle) set(".home-sub", SITE_CFG.subtitle);
+  set("#tile-people", `Faculty and staff ${IN_HOME}, or anyone at LMC`);
+  set("#tile-offices", `Offices, classrooms, and other places ${IN_HOME}`);
+  set("#cal-sub", `Events ${IN_HOME} from the LMC calendar. Touch a day to see what's on.`);
+  if (SITE_CFG.startText) set("#start-text", SITE_CFG.startText);
+  if (HOME_CAMPUS !== BH) set('[data-go="campus"] b', "Elsewhere at LMC");
+})();
+
+/* ---------- Buildings and maps ---------- */
 const BUILDING_NAME = {todd:"Todd Center", main:"Main Building", hanson:"Hanson Technology Center", welch:"Welch Center",
   mendel:"Mendel Center", beckwith:"Beckwith Hall", southhaven:"South Haven Campus", niles:"Bertrand Innovation Center", allegan:"Allegan Tech Center"};
 /* TODD_MAP_TURNED (data.js) shows the Todd Center plans turned 90 degrees to the right, to
@@ -514,7 +557,7 @@ const BUILDINGS = {
         {n:1, label:FLOOR_NAME[1], img:"floor-ground.jpg", w:1600, h:2079},
         {n:2, label:FLOOR_NAME[2], img:"floor-second.jpg", w:1600, h:2079}], rooms:{}}
 };
-const MAP_ORDER = ["todd","campus","main","hanson","mendel","welch","southhaven"];
+const MAP_ORDER = [HOME, ...["todd","campus","main","hanson","mendel","welch","southhaven"].filter(k => k !== HOME)];
 
 function buildingKey(campus, building, room){
   const b = (building || "").toLowerCase(), c = (campus || "").toLowerCase(), r = (room || "").toUpperCase();
@@ -601,11 +644,11 @@ async function loadDirectory(){
     const j = await res.json();
     buildDirectory(j.entries || []);
     dirLoaded = true; dirError = "";
-    try { localStorage.setItem("toddKioskDirectory", JSON.stringify(j.entries || [])); } catch(_){}
+    try { localStorage.setItem(STORE + "Directory", JSON.stringify(j.entries || [])); } catch(_){}
   } catch (err){
     dirError = String(err.message || err); console.warn("Directory load failed:", dirError);
     if (!dirLoaded){
-      try { const c = JSON.parse(localStorage.getItem("toddKioskDirectory") || "null"); if (c){ buildDirectory(c); dirLoaded = true; } } catch(_){}
+      try { const c = JSON.parse(localStorage.getItem(STORE + "Directory") || "null"); if (c){ buildDirectory(c); dirLoaded = true; } } catch(_){}
     }
   }
   if (current && ["people","campus","offices","search"].includes(current.view)) render();
@@ -619,15 +662,21 @@ async function loadBuildings(){
       v.floors.forEach(f => { f.img = f.img; });
       BUILDINGS[k] = v;
     });
+    mergeHomeRooms();
   } catch (err){ console.warn("Building maps unavailable:", err.message || err); }
+}
+/* The kiosk's own rooms (ROOMS in data.js, or SITE.ROOMS) go on its building's map. */
+function mergeHomeRooms(){
+  Object.entries(ROOMS).forEach(([k, v]) => { BUILDINGS.todd.rooms[k] = v; });
+  if (HOME !== "todd" && BUILDINGS[HOME]) Object.entries(H_ROOMS).forEach(([k, v]) => { BUILDINGS[HOME].rooms[k] = v; });
 }
 
 let ALL = [];
 function rebuildAll(){
-  ALL = [...DIR, ...PLACES.map(p => ({...p, kind:"place", bkey:"todd", campus:BH, buildingName:"Todd Center"}))];
+  ALL = [...DIR, ...H_PLACES.map(homeItem)];
 }
 rebuildAll();
-Object.entries(ROOMS).forEach(([k, v]) => { BUILDINGS.todd.rooms[k] = v; });
+mergeHomeRooms();
 
 /* ---------- Navigation ---------- */
 let stack = [];
@@ -652,23 +701,23 @@ const shortBuilding = it => it.bkey === "southhaven" ? "South Haven" : it.bkey =
   it.bkey === "main" ? "Main Bldg" : it.bkey === "hanson" ? "Hanson Tech" : (it.buildingName || it.campus || "");
 function roomCell(item){
   if (item.show) return `<span class="room">${esc(item.show)}</span>`;
-  if (item.room && item.bkey === "todd") return `<span class="room">${esc(item.room)}</span>`;
+  if (item.room && item.bkey === HOME) return `<span class="room">${esc(item.room)}</span>`;
   if (item.room) return `<span class="room${isCode(item.room) ? "" : " txt"}">${esc(item.room)}<small>${esc(shortBuilding(item))}</small></span>`;
-  if (item.bkey === "todd" && item.kind === "person") return `<span class="room ask">Ask at ${HELP_DESK}</span>`;
+  if (item.bkey === HOME && item.kind === "person" && H_HELP_DESK) return `<span class="room ask">Ask at ${H_HELP_DESK}</span>`;
   const where = shortBuilding(item);
   return `<span class="room ask">${esc(where || "No room listed")}</span>`;
 }
 function rowHTML(item, i){
   if (item.header) return `<div class="grouphead" ${item.letter ? `data-letter="${item.letter}"` : ""}>${esc(item.header)}</div>`;
-  const away = item.bkey && item.bkey !== "todd";
-  const sub = [item.title, item.campus && item.campus !== BH ? item.campus : ""].filter(Boolean).join(", ");
+  const away = item.bkey && item.bkey !== HOME;
+  const sub = [item.title, item.campus && item.campus !== HOME_CAMPUS ? item.campus : ""].filter(Boolean).join(", ");
   return `<button class="row${away ? " away" : ""}" data-i="${i}" data-l="${esc(lastName(item.name)[0] || "")}">
     <div><div class="n">${esc(item.name)}</div><div class="s">${esc(sub)}</div></div>${roomCell(item)}</button>`;
 }
 function bindRows(container, items){
   container.querySelectorAll(".row").forEach(r => r.addEventListener("click", () => go({view:"detail", item:items[+r.dataset.i]})));
 }
-const CAMPUS_ORDER = [BH, "South Haven Campus", "Niles Campus", "Allegan", "All campuses"];
+const CAMPUS_ORDER = [HOME_CAMPUS, ...[BH, "South Haven Campus", "Niles Campus", "Allegan", "All campuses"].filter(c => c !== HOME_CAMPUS)];
 function grouped(items, sorter){
   const groups = {};
   items.forEach(it => { const g = it.campus || "Campus not listed"; (groups[g] = groups[g] || []).push(it); });
@@ -680,9 +729,9 @@ function grouped(items, sorter){
   names.forEach(n => { out.push({header:n}); out.push(...groups[n].sort(sorter)); });
   return out;
 }
-/* Todd Center / All of LMC switch, used by Find a person and Search. */
+/* Todd Center (or South Haven) / All of LMC switch, used by Find a person and Search. */
 function scopeSwitch(el, scope){
-  el.innerHTML = [["todd","Todd Center"],["all","All of LMC"]].map(([k, l]) => `<button aria-pressed="${scope === k}" data-scope="${k}">${l}</button>`).join("");
+  el.innerHTML = [["here",HOME_SHORT],["all","All of LMC"]].map(([k, l]) => `<button aria-pressed="${scope === k}" data-scope="${k}">${l}</button>`).join("");
   el.querySelectorAll("[data-scope]").forEach(b => b.addEventListener("click", () => { current.scope = b.dataset.scope; render(); }));
 }
 function renderList(title, sub, items, opts = {}){
@@ -692,7 +741,7 @@ function renderList(title, sub, items, opts = {}){
   const ch = $("#chips");
   if (opts.letters){
     ch.classList.remove("hidden");
-    const have = new Set(items.filter(i => !i.header && i.campus === BH).map(i => lastName(i.name)[0]));
+    const have = new Set(items.filter(i => !i.header && i.campus === HOME_CAMPUS).map(i => lastName(i.name)[0]));
     ch.innerHTML = [..."abcdefghijklmnopqrstuvwxyz"].map(l => `<button class="chip letter" data-jump="${l}" ${have.has(l) ? "" : "disabled"}>${l.toUpperCase()}</button>`).join("");
     ch.querySelectorAll("[data-jump]").forEach(c => c.addEventListener("click", () => {
       const row = $("#list").querySelector(`.row[data-l="${c.dataset.jump}"]`);
@@ -704,7 +753,7 @@ function renderList(title, sub, items, opts = {}){
   if (opts.search){
     sb.classList.remove("hidden");
     sb.querySelector("span").textContent = SEARCH[opts.search].button;
-    sb.onclick = () => { query = ""; go({view:"search", filter:opts.search, scope:opts.scope || "todd"}); };
+    sb.onclick = () => { query = ""; go({view:"search", filter:opts.search, scope:opts.scope || "here"}); };
   } else sb.classList.add("hidden");
   const sc = $("#scope");
   if (opts.scope){ sc.classList.remove("hidden"); scopeSwitch(sc, opts.scope); }
@@ -738,24 +787,25 @@ function mapHTML(bkey, floor, target, targetLabel, noElev, campusFor){
   const B = onCampus ? C : P;
   const fl = onCampus ? C.floors[0] : (B.floors.find(f => f.n === floor) || B.floors[0]);
   if (onCampus){ target = withCampus ? {...C.rooms[campusFor], f:fl.n} : null; targetLabel = withCampus ? (BUILDING_NAME[campusFor] || "") : ""; }
-  const isTodd = !onCampus && bkey === "todd";
+  const isHome = !onCampus && bkey === HOME;
   const tFloor = target ? target.f : null;
-  const wide = !onCampus && fl.w / fl.h > 1.2 && !isTodd;   // zoom in on wide building plans; the Todd Center fits as is
+  const wide = !onCampus && fl.w / fl.h > 1.2 && bkey !== "todd";   // zoom in on wide building plans; the Todd Center fits as is
   if (current.zoom == null) current.zoom = target ? (B.zoom || (wide ? 2.4 : 1)) : 1;   // B.zoom: start zoomed in on big plans (buildings.json)
   const z = (!onCampus && target && tFloor === fl.n) ? current.zoom : 1;
   const inv = (1 / z).toFixed(3);
   let tabs = !P ? `<div class="ft single">${esc(C.name)}</div>`
-    : P.floors.length > 1 || withCampus ? P.floors.map(f => `<button class="ft" data-floor="${f.n}" aria-pressed="${!onCampus && f.n===fl.n}">${esc(f.label)}${f.n===destF?'<span class="tag">Destination</span>':''}${bkey === "todd" && f.n===YOU_ARE_HERE.floor && f.n!==destF?'<span class="tag" style="background:#1F5FB8">You are here</span>':''}</button>`).join("")
+    : P.floors.length > 1 || withCampus ? P.floors.map(f => `<button class="ft" data-floor="${f.n}" aria-pressed="${!onCampus && f.n===fl.n}">${esc(f.label)}${f.n===destF?'<span class="tag">Destination</span>':''}${bkey === HOME && f.n===H_YAH.floor && f.n!==destF?'<span class="tag" style="background:#1F5FB8">You are here</span>':''}</button>`).join("")
     : `<div class="ft single">${esc(P.name)}</div>`;
   if (withCampus && P) tabs += `<button class="ft" data-floor="campus" aria-pressed="${onCampus}">Campus map</button>`;
   let pins = "";
-  if (onCampus && C.rooms.todd) pins += `<div class="pin yah" style="${pinStyle(C, C.rooms.todd, inv)}" aria-label="You are here">${STAR}</div>`;
-  if (isTodd && target && !noElev && target.f !== YOU_ARE_HERE.floor){
-    const e = ROOMS["ELEV"+fl.n];
+  const homeOnCampus = !!(C && C.rooms[HOME]);   // the kiosk is on the Benton Harbor campus map
+  if (onCampus && homeOnCampus) pins += `<div class="pin yah" style="${pinStyle(C, C.rooms[HOME], inv)}" aria-label="You are here">${STAR}</div>`;
+  if (isHome && target && !noElev && target.f !== H_YAH.floor){
+    const e = H_ROOMS["ELEV"+fl.n];
     if (e) pins += `<div class="pin elev" style="${pinStyle(B, e, inv)}"><span class="lbl">Elevator</span></div>`;
   }
-  if (isTodd && YOU_ARE_HERE.floor === fl.n){
-    pins += `<div class="pin yah" style="${pinStyle(B, YOU_ARE_HERE, inv)}" aria-label="${esc(YOU_ARE_HERE.label)}">${STAR}</div>`;   // named in the legend
+  if (isHome && H_YAH.floor === fl.n){
+    pins += `<div class="pin yah" style="${pinStyle(B, H_YAH, inv)}" aria-label="${esc(H_YAH.label)}">${STAR}</div>`;   // named in the legend
   }
   let origin = "50% 50%";
   if (target && tFloor === fl.n){
@@ -771,9 +821,9 @@ function mapHTML(bkey, floor, target, targetLabel, noElev, campusFor){
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   const zoomBtn = (!onCampus && target && tFloor === fl.n) ? `<button class="mapz" id="mapz">${current.zoom > 1 ? "Zoom out" : "Zoom in"}</button>` : "";
   const legend = onCampus
-    ? `${target ? '<span><i style="background:var(--red)"></i>Destination</span>' : ""}<span class="yahkey">${STAR}You are here (Todd Center)</span>`
-    : isTodd
-    ? `<span><i style="background:var(--red)"></i>Destination</span><span class="yahkey">${STAR}${esc(YOU_ARE_HERE.label)}</span><span><i style="background:#F4B6B6"></i>Severe weather shelter</span>`
+    ? `${target ? '<span><i style="background:var(--red)"></i>Destination</span>' : ""}${homeOnCampus ? `<span class="yahkey">${STAR}You are here (${esc(HOME_NAME)})</span>` : ""}`
+    : isHome
+    ? `<span><i style="background:var(--red)"></i>Destination</span><span class="yahkey">${STAR}${esc(H_YAH.label)}</span><span><i style="background:#F4B6B6"></i>Severe weather shelter</span>`
     : `<span><i style="background:var(--red)"></i>Destination</span><span><i style="background:#F4B6B6"></i>Severe weather shelter</span><span>${esc(B.name)}</span>`;
   return `<div class="mapcard${full ? " full" : ""}">
     <div class="floortabs">${tabs}${zoomBtn}<button class="mapx" id="mapx">${icon}${full ? "Close map" : "Full screen"}</button></div>
@@ -802,7 +852,7 @@ function bindTabs(){
 }
 
 /* Directions to other buildings, from BUILDING_DIRECTIONS in data.js */
-const BDIR = typeof BUILDING_DIRECTIONS === "object" && BUILDING_DIRECTIONS ? BUILDING_DIRECTIONS : {};
+const BDIR = SITE_CFG.BUILDING_DIRECTIONS || (typeof BUILDING_DIRECTIONS === "object" && BUILDING_DIRECTIONS ? BUILDING_DIRECTIONS : {});
 function qrSVG(text, label){
   if (typeof qrcode !== "function" || !text) return "";
   try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({cellSize:1, margin:4, scalable:true, alt:label}); }
@@ -816,43 +866,45 @@ function phoneCard(bkey){
 const WING = {A:"A-wing", B:"B-wing", C:"C-wing", D:"D-wing", L:"L-wing", S:"S-wing"};
 function directions(loc, item){
   if (!loc) return "";
-  if (loc.b === "todd"){
-    const fn = FLOOR_NAME[loc.f];
-    if (loc.f === YOU_ARE_HERE.floor) return `<strong>${fn} (this floor).</strong> ${esc(loc.area || "")}`;
-    return `<strong>${fn}.</strong> Take the elevator or the spiral stairs in the lobby. ${esc(loc.area || "")}`;
+  if (loc.b === HOME){
+    const fn = H_FLOOR_NAME[loc.f];
+    if (loc.f === H_YAH.floor) return `<strong>${fn} (this floor).</strong> ${esc(loc.area || "")}`;
+    return `<strong>${fn}.</strong> ${esc(FLOOR_CHANGE)} ${esc(loc.area || "")}`;
   }
   const B = BUILDINGS[loc.b], fl = B.floors.find(f => f.n === loc.f);
   const head = [B.name, B.floors.length > 1 && fl ? fl.label.toLowerCase() : "", loc.wing ? (WING[loc.wing] || loc.wing + "-wing") : ""].filter(Boolean).join(", ") + ".";
   const approx = loc.approx ? "The exact room isn't marked on this floor plan, so the pin shows the general area. " : "";
   const other = BDIR[loc.b] && BDIR[loc.b].text ? esc(BDIR[loc.b].text)
-    : B.campus === BH ? "This is in another building on the Benton Harbor campus." : `This is at the ${B.name}.`;
+    : B.campus === HOME_CAMPUS ? `This is in another building on the ${HOME_CAMPUS === BH ? "Benton Harbor campus" : HOME_CAMPUS}.` : B.campus === BH ? "This is on the Benton Harbor campus." : `This is at the ${B.name}.`;
   return `<strong>${esc(head)}</strong> ${approx}${other}`;
 }
 
 function renderDetail(item){
   show("detail");
-  const bkey = item.bkey || "todd";
-  if (item.multi && current.floor == null) current.floor = YOU_ARE_HERE.floor;
+  const bkey = item.bkey || HOME;
+  if (item.multi && current.floor == null) current.floor = H_YAH.floor;
   let loc = null;
-  if (item.multi){ const p = ROOMS[item.multi + current.floor]; loc = p ? {b:"todd", f:p.floor, x:p.x, y:p.y, area:p.area} : null; }
-  else if (item.loc){ const p = ROOMS[item.loc]; loc = p ? {b:"todd", f:p.floor, x:p.x, y:p.y, area:p.area} : null; }
+  if (item.multi){ const p = H_ROOMS[item.multi + current.floor]; loc = p ? {b:HOME, f:p.floor, x:p.x, y:p.y, area:p.area} : null; }
+  else if (item.loc){ const p = H_ROOMS[item.loc]; loc = p ? {b:HOME, f:p.floor, x:p.x, y:p.y, area:p.area} : null; }
   else loc = lookupRoom(bkey, item.room);
+  if (loc && loc.b === HOME && !loc.area){ const r = (item.room || "").match(ROOM_PATTERN), p = r && H_ROOMS[r[1]]; if (p) loc.area = p.area; }
 
-  const inTodd = bkey === "todd";
-  const where = inTodd ? "Todd Center" : [item.buildingName, item.campus && item.campus !== item.buildingName ? item.campus : ""].filter(Boolean).join(", ");
+  const inTodd = bkey === HOME;
+  const where = inTodd ? HOME_NAME : [item.buildingName, item.campus && item.campus !== item.buildingName ? item.campus : ""].filter(Boolean).join(", ");
   let plate;
   if (item.show){
-    plate = `<div class="bigroom" style="font-size:clamp(2.8rem,6vw,6rem)">${esc(item.show)}</div><div class="where">Todd Center</div>`;
+    plate = `<div class="bigroom" style="font-size:clamp(2.8rem,6vw,6rem)">${esc(item.show)}</div><div class="where">${esc(HOME_NAME)}</div>`;
   } else if (item.room){
     plate = `<div class="bigroom${isCode(item.room) ? "" : " txt"}">${esc(item.room)}</div><div class="where">${esc(where || "Room listed in the directory")}</div>`;
-  } else if (inTodd && item.kind === "person"){
-    plate = `<div class="bigroom">${HELP_DESK}</div>
-      <div class="where">No office is listed. Career &amp; Workforce Education in ${HELP_DESK} can help you reach this person.</div>`;
+  } else if (inTodd && item.kind === "person" && H_HELP_DESK){
+    plate = `<div class="bigroom">${H_HELP_DESK}</div>
+      <div class="where">No office is listed. ${esc(HELP_PHRASE)} can help you reach this person.</div>`;
   } else {
     plate = `<div class="bigroom" style="font-size:clamp(2rem,4.2vw,3.8rem);line-height:1">${esc(where || "Location not listed")}</div>
       <div class="where">No room is listed in the directory${item.phone || item.email ? ". Use the phone or email below." : "."}</div>`;
   }
-  const helpLoc = (!item.room && inTodd && item.kind === "person") ? (p => ({b:"todd", f:p.floor, x:p.x, y:p.y, area:p.area}))(ROOMS[HELP_DESK.replace("TC-","")]) : null;
+  const helpRoom = H_HELP_DESK && H_ROOMS[H_HELP_DESK.replace(ROOM_PREFIX, "")];
+  const helpLoc = (!item.room && inTodd && item.kind === "person" && helpRoom) ? {b:HOME, f:helpRoom.floor, x:helpRoom.x, y:helpRoom.y, area:helpRoom.area} : null;
   const mapLoc = loc || helpLoc;
   const custom = item.directions ? esc(item.directions) : "";
   const away = !inTodd && BDIR[bkey] && BDIR[bkey].text ? `<strong>${esc(BUILDING_NAME[bkey] || "")}.</strong> ${esc(BDIR[bkey].text)}` : "";
@@ -875,7 +927,7 @@ function renderDetail(item){
   const campusFor = !inTodd && BUILDINGS.campus && BUILDINGS.campus.rooms[bkey] ? bkey : null;
   if (mapLoc && BUILDINGS[mapLoc.b]){
     if (current.floor == null) current.floor = mapLoc.f;
-    const label = item.show || item.room || HELP_DESK;
+    const label = item.show || item.room || H_HELP_DESK;
     $("#detail").innerHTML = left + mapHTML(mapLoc.b, current.floor, mapLoc, label, !!item.multi, campusFor);
     $("#detail").style.gridTemplateColumns = "";
     bindTabs();
@@ -899,14 +951,17 @@ const MAP_INFO = {
       <li><b>Ground floor:</b> Career &amp; Workforce Education offices (1201 to 1215), Student Commons, classrooms 1303 to 1413</li>
       <li><b>Second floor:</b> faculty offices (2202 to 2216), Financial Services (2301), Study / TLC Lab, classrooms 2107 to 2413</li>
       <li><b>Restrooms:</b> north wing on both floors</li></ul></div>`,
+  ...(SITE_CFG.MAP_INFO || {}),
   main: `<div class="dir">Rooms are named by wing and floor. In C-229, C is the wing and 2 is the floor.</div></div>
     <div class="info"><h2>Wings</h2><ul><li><b>A-wing:</b> center, with Student Services and the Welcome Center</li><li><b>B-wing:</b> east</li><li><b>C-wing:</b> west</li><li><b>L-wing:</b> north, with the Library</li><li><b>D-wing:</b> south, with the gym and lecture halls</li></ul></div>`
 };
+/* Away from the Todd Center, its map page shows the directions and phone QR code like other buildings. */
+if (HOME !== "todd") delete MAP_INFO.todd;
 function renderMap(){
   show("detail");
-  const bkey = current.bkey && BUILDINGS[current.bkey] ? current.bkey : "todd";
+  const bkey = current.bkey && BUILDINGS[current.bkey] ? current.bkey : BUILDINGS[HOME] ? HOME : "todd";
   const B = BUILDINGS[bkey];
-  if (current.floor == null) current.floor = bkey === "todd" ? YOU_ARE_HERE.floor : B.floors[0].n;
+  if (current.floor == null) current.floor = bkey === HOME ? H_YAH.floor : B.floors[0].n;
   const picker = MAP_ORDER.filter(k => BUILDINGS[k]).map(k => `<button class="chip" data-bk="${k}" aria-pressed="${k===bkey}">${esc(BUILDINGS[k].name)}</button>`).join("");
   const info = MAP_INFO[bkey] || `<div class="dir">${esc(BDIR[bkey] && BDIR[bkey].text || B.campus)}</div></div>${phoneCard(bkey)}<div class="info"></div>`;
   const left = `<div class="dleft"><div class="chips mapchips">${picker}</div><div class="plate"><div class="bigroom" style="font-size:clamp(2.4rem,5vw,5rem)">${esc(B.name)}</div>
@@ -934,8 +989,8 @@ function score(item, q){
     else if (room && t.replace(/-/g, "") && room.includes(t.replace(/-/g, ""))) s += 10;
   });
   if (n.startsWith(q.trim().toLowerCase())) s += 4;
-  if (item.bkey === "todd") s += 6;
-  else if (item.campus === BH) s += 1;
+  if (item.bkey === HOME) s += 6;
+  else if (item.campus === HOME_CAMPUS) s += 1;
   return s;
 }
 /* Each section's search: which entries it covers and what it tells the visitor. */
@@ -946,7 +1001,7 @@ const SEARCH = {
     hint:'Type an office like "Financial Aid," a room like "Commons," or a room number like "1303."'},
   programs: {button:"Search programs", match: i => i.kind === "person" && i.programs && i.programs.length, scope:false,
     ph:"Type a name or program", hint:'Type a name, or a program like "CIS" or "Criminal Justice."'},
-  campus: {button:"Search offices", match: i => i.kind === "office" && i.bkey !== "todd", scope:false,
+  campus: {button:"Search offices", match: i => i.kind === "office" && i.bkey !== HOME, scope:false,
     ph:"Type an office", hint:'Type an office, like "Financial Aid" or "Library."'}
 };
 function renderSearch(){
@@ -956,27 +1011,27 @@ function renderSearch(){
   $("#q").dataset.ph = S.ph;
   const R = $("#results"), C = $("#qcount");
   const scoped = S.scope !== false;
-  const scope = scoped ? (current.scope || "todd") : "all", inTodd = scope === "todd";
+  const scope = scoped ? (current.scope || "here") : "all", inTodd = scope === "here";
   const ss = $("#sscope");
   if (scoped){ ss.classList.remove("hidden"); scopeSwitch(ss, scope); } else ss.classList.add("hidden");
   C.textContent = "";
   if (!query.trim()){
-    R.innerHTML = `<div class="empty">${esc(S.hint)}${inTodd ? " Showing the Todd Center. Touch All of LMC to search the whole college." : ""}</div>`;
+    R.innerHTML = `<div class="empty">${esc(S.hint)}${inTodd ? ` Showing the ${HOME_NAME}. Touch All of LMC to search the whole college.` : ""}</div>`;
     return;
   }
   const all = ALL.filter(S.match).map(i => [score(i, query), i]).filter(x => x[0] >= 0).sort((a,b) => b[0]-a[0] || a[1].name.localeCompare(b[1].name)).map(x => x[1]);
-  const here = all.filter(i => i.bkey === "todd");
+  const here = all.filter(i => i.bkey === HOME);
   const items = (inTodd ? here : all).slice(0, 60);
   const elsewhere = all.length - here.length;
   const moreBtn = inTodd && elsewhere
     ? `<button class="morebtn" id="search-more">Show ${elsewhere === 1 ? "1 match" : elsewhere + " matches"} elsewhere at LMC</button>` : "";
   if (!items.length){
     R.innerHTML = inTodd && elsewhere
-      ? `<div class="empty">Nothing in the Todd Center matches "${esc(query)}."</div>${moreBtn}`
-      : `<div class="empty">Nothing matches "${esc(query)}." Check the spelling, try fewer letters, or ask at Career &amp; Workforce Education in ${HELP_DESK}.</div>`;
+      ? `<div class="empty">Nothing ${esc(IN_HOME)} matches "${esc(query)}."</div>${moreBtn}`
+      : `<div class="empty">Nothing matches "${esc(query)}." Check the spelling, try fewer letters, or ask ${esc(HELP_PHRASE)}.</div>`;
   } else {
     const n = items.length === 1 ? "1 match" : `${items.length === 60 ? "60+" : items.length} matches`;
-    C.textContent = inTodd ? n + " in the Todd Center" : n;
+    C.textContent = inTodd ? n + " " + IN_HOME : n;
     R.innerHTML = items.map(rowHTML).join("") + moreBtn;
     bindRows(R, items);
   }
@@ -1010,22 +1065,22 @@ function render(){
   else if (s.view === "map") renderMap();
   else if (s.view === "calendar") renderCalendar();
   else if (s.view === "people"){
-    const scope = s.scope || "todd";
-    const people = DIR.filter(d => d.kind === "person" && (scope === "all" || d.bkey === "todd"));
+    const scope = s.scope || "here";
+    const people = DIR.filter(d => d.kind === "person" && (scope === "all" || d.bkey === HOME));
     if (scope === "all")
-      renderList("Find a person", "Everyone in the LMC directory. Benton Harbor campus first, sorted by last name", grouped(people, byName), {letters:true, scope, search:"people", loading:!dirLoaded});
+      renderList("Find a person", `Everyone in the LMC directory. ${HOME_CAMPUS === BH ? "Benton Harbor campus" : HOME_CAMPUS} first, sorted by last name`, grouped(people, byName), {letters:true, scope, search:"people", loading:!dirLoaded});
     else
-      renderList("Find a person", "Faculty and staff in the Todd Center, sorted by last name", people.sort(byName), {letters:true, scope, search:"people", loading:!dirLoaded,
-        empty:"No one in the directory is listed in the Todd Center.",
+      renderList("Find a person", `Faculty and staff ${IN_HOME}, sorted by last name`, people.sort(byName), {letters:true, scope, search:"people", loading:!dirLoaded,
+        empty:`No one in the directory is listed ${IN_HOME}.`,
         more:{label:"Not listed here? Show everyone at LMC", go:() => { current.scope = "all"; render(); }}});
   } else if (s.view === "offices"){
-    const items = [...DIR.filter(d => d.kind === "office" && d.bkey === "todd").sort((a,b) => a.name.localeCompare(b.name)), ...PLACES.map(p => ({...p, kind:"place", bkey:"todd", campus:BH, buildingName:"Todd Center"}))];
-    renderList("Offices & rooms", "Everything in the Todd Center", items, {search:"places"});
+    const items = [...DIR.filter(d => d.kind === "office" && d.bkey === HOME).sort((a,b) => a.name.localeCompare(b.name)), ...H_PLACES.map(homeItem)];
+    renderList("Offices & rooms", "Everything " + IN_HOME, items, {search:"places"});
   } else if (s.view === "programs") renderPrograms();
   else if (s.view === "partner") renderPartner();
   else if (s.view === "campus"){
-    const offices = DIR.filter(d => d.kind === "office" && d.bkey !== "todd");
-    renderList("Elsewhere on campus", "Offices in other buildings and at other campuses", grouped(offices, (a,b) => a.name.localeCompare(b.name)), {search:"campus", loading:!dirLoaded});
+    const offices = DIR.filter(d => d.kind === "office" && d.bkey !== HOME);
+    renderList(HOME_CAMPUS === BH ? "Elsewhere on campus" : "Elsewhere at LMC", "Offices in other buildings and at other campuses", grouped(offices, (a,b) => a.name.localeCompare(b.name)), {search:"campus", loading:!dirLoaded});
   }
 }
 
@@ -1081,7 +1136,7 @@ function renderPrograms(){
     console.warn("Programs load failed:", err.message || err);
     if (progShown !== page) return;
     progShown = null;
-    msg.textContent = "Programs aren't available right now. Please ask at Career & Workforce Education in " + HELP_DESK + ".";
+    msg.textContent = "Programs aren't available right now. Please ask " + HELP_PHRASE + ".";
   });
 }
 function progJump(d, id){
@@ -1134,7 +1189,7 @@ $("#prog-kbd").addEventListener("click", e => {
       site's menu, banner photo, title and page content, in the site's own styles.
    "auto" tries 1 and falls back to 2, so the kiosk switches to the full site on its own as
    soon as the web team adds the setting. */
-const PTN = typeof PARTNER === "object" && PARTNER && PARTNER.site ? PARTNER : null;
+const PTN = H_PARTNER && H_PARTNER.site ? H_PARTNER : null;
 const PTN_CSS = `
 a[href^="tel:"],a.ptn-out:not([href^="mailto:"]){color:inherit!important;text-decoration:none!important;pointer-events:none;cursor:default}
 a[href*="/request-info"],.wp-block-navigation__responsive-container-open,.skip-link,#wpadminbar{display:none!important}
@@ -1301,8 +1356,8 @@ document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", 
   go({view:v});
 }));
 document.querySelectorAll("[data-place]").forEach(b => b.addEventListener("click", () => {
-  const item = PLACES.find(p => p.id === b.dataset.place);
-  go({view:"detail", item:{...item, kind:"place", bkey:"todd", campus:BH, buildingName:"Todd Center"}});
+  const item = H_PLACES.find(p => p.id === b.dataset.place);
+  if (item) go({view:"detail", item:homeItem(item)});
 }));
 $("#back").addEventListener("click", back);
 $("#home").addEventListener("click", goHome);
@@ -1323,10 +1378,11 @@ tick(); setInterval(tick, 10000);
 
 /* =========================================================
    TODAY'S EVENTS
-   Todd Center events from the LMC calendar (events.json).
+   Events in the kiosk's building from the LMC calendar (events.json, or
+   events-southhaven.json for the South Haven kiosk).
    Optional Google Sheet columns: Date, Start, End, Event, Location, Details
    ========================================================= */
-const EVENTS_CACHE_KEY = "toddKioskEvents";
+const EVENTS_CACHE_KEY = STORE + "Events";
 
 let EVENTS = [];          // all rows from the sheet
 let eventsUpdated = null; // Date of last successful load
@@ -1398,8 +1454,8 @@ function rowsToEvents(rows){
 }
 
 function roomFromLocation(loc){
-  const m = (loc || "").match(/\b(?:TC[-\s]?)?([12]\d{3})\b/i);
-  return m && ROOMS[m[1]] ? m[1] : null;
+  const m = (loc || "").match(ROOM_PATTERN);
+  return m && H_ROOMS[m[1]] ? m[1] : null;
 }
 
 /* Today's events from events.json, or from upcoming.json if the half-hourly update
@@ -1436,12 +1492,12 @@ function eventRowHTML(e, i){
       ${e.details ? `<div class="ev-det">${esc(e.details)}</div>` : ""}</div>
   </button>`;
 }
-/* Events with a Todd Center room open that room on the map. */
+/* Events with a room in the kiosk's building open that room on the map. */
 function bindEventRows(box, list){
   box.querySelectorAll(".ev").forEach(b => b.addEventListener("click", () => {
     const e = list[+b.dataset.ev]; const room = roomFromLocation(e.location);
     if (!room) return;
-    go({view:"detail", item:{kind:"place", name:e.title, title:[e.start!=null?fmtTime(e.start)+(e.end!=null?" to "+fmtTime(e.end):""):"", e.details].filter(Boolean).join(". "), room:"TC-"+room}});
+    go({view:"detail", item:{kind:"place", name:e.title, title:[e.start!=null?fmtTime(e.start)+(e.end!=null?" to "+fmtTime(e.end):""):"", e.details].filter(Boolean).join(". "), room:ROOM_PREFIX+room}});
   }));
 }
 function renderEvents(){
@@ -1452,7 +1508,7 @@ function renderEvents(){
   if (!covered){
     h = `<div class="ev-empty">${eventsLoaded || eventsError ? "Today's events aren't available right now." : "Loading today's events..."}</div>`;
   } else if (!list.length){
-    h = `<div class="ev-empty">${today ? "That's all for today." : "No events are scheduled in the Todd Center today."}</div>${SPACE_PROMO}`;
+    h = `<div class="ev-empty">${today ? "That's all for today." : `No events are scheduled ${esc(IN_HOME)} today.`}</div>${SPACE_PROMO}`;
   } else {
     h = list.map(eventRowHTML).join("");
   }
@@ -1478,8 +1534,8 @@ async function loadEvents(){
       if (/^\s*</.test(text)) throw new Error("The link did not return CSV. Use File > Share > Publish to web > CSV.");
       EVENTS = rowsToEvents(parseCSV(text));
     } else {
-      const res = await fetch("events.json?_=" + Date.now(), {cache:"no-store"});
-      if (!res.ok) throw new Error("events.json HTTP " + res.status);
+      const res = await fetch(EVENTS_FILE + "?_=" + Date.now(), {cache:"no-store"});
+      if (!res.ok) throw new Error(EVENTS_FILE + " HTTP " + res.status);
       const j = await res.json();
       calendarDates = Array.isArray(j.dates) ? j.dates : [];
       EVENTS = (j.events || []).map(e => {
@@ -1518,19 +1574,19 @@ let UPCOMING = [], upcomingDates = [];
 async function loadUpcoming(){
   if (EVENTS_CSV_URL) return;   // a Google Sheet already holds every date
   try {
-    const res = await fetch("upcoming.json?_=" + Date.now(), {cache:"no-store"});
-    if (!res.ok) throw new Error("upcoming.json HTTP " + res.status);
+    const res = await fetch(UPCOMING_FILE + "?_=" + Date.now(), {cache:"no-store"});
+    if (!res.ok) throw new Error(UPCOMING_FILE + " HTTP " + res.status);
     const j = await res.json();
     upcomingDates = Array.isArray(j.dates) ? j.dates : [];
     UPCOMING = (j.events || []).map(e => {
       const d = parseDate(e.date);
       return d ? {key: dayKey(d), date: d.toDateString(), start: parseTime(e.start), end: parseTime(e.end), title: e.title || "", location: e.location || "", details: e.details || ""} : null;
     }).filter(Boolean);
-    try { localStorage.setItem("toddKioskUpcoming", JSON.stringify({events:UPCOMING, dates:upcomingDates})); } catch(_){}
+    try { localStorage.setItem(STORE + "Upcoming", JSON.stringify({events:UPCOMING, dates:upcomingDates})); } catch(_){}
   } catch (err){
     console.warn("Upcoming events load failed:", err.message || err);
     if (!UPCOMING.length){
-      try { const c = JSON.parse(localStorage.getItem("toddKioskUpcoming") || "null"); if (c){ UPCOMING = c.events || []; upcomingDates = c.dates || []; } } catch(_){}
+      try { const c = JSON.parse(localStorage.getItem(STORE + "Upcoming") || "null"); if (c){ UPCOMING = c.events || []; upcomingDates = c.dates || []; } } catch(_){}
     }
   }
   renderEvents();
@@ -1588,7 +1644,7 @@ function renderCalendar(){
   const shown = (list || []).map(e => ({...e, now: current.day === todayK && e.start != null && e.start <= nowMins && (e.end == null || e.end > nowMins)}));
   const dayBody = list === null ? `<div class="ev-empty">Events for this day aren't available yet.</div>`
     : shown.length ? shown.map(eventRowHTML).join("")
-    : `<div class="ev-empty">No events are scheduled in the Todd Center on this day.</div>${SPACE_PROMO}`;
+    : `<div class="ev-empty">No events are scheduled ${esc(IN_HOME)} on this day.</div>${SPACE_PROMO}`;
 
   $("#cal").innerHTML = `<div class="calcard">
       <div class="calnav">
@@ -1609,9 +1665,9 @@ function renderCalendar(){
 }
 
 
-/* Auto-update: reload when index.html or data.js changes on the server */
+/* Auto-update: reload when index.html, data.js or the campus file changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.17.2";
+const KIOSK_VERSION = "2.18.0";
 
 /* Look: THEME in data.js. "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
    Adding ?theme=lmc or ?theme=classic to the kiosk's address overrides it, for previewing. */
@@ -1622,7 +1678,7 @@ const KIOSK_VERSION = "2.17.2";
   document.querySelector('meta[name="theme-color"]').content = "#00437B";
 })();
 document.getElementById("kiosk-version").textContent = "v" + KIOSK_VERSION;
-if (typeof FOOTER_HELP === "string") document.getElementById("help-text").textContent = FOOTER_HELP;
+if (typeof H_FOOTER_HELP === "string") document.getElementById("help-text").textContent = H_FOOTER_HELP;
 const UPDATE_CHECK_MINUTES = 15;
 let updatePending = false, siteSig = null;
 function hashText(t){ let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return h + ":" + t.length; }
@@ -1630,7 +1686,7 @@ const isIdle = () => !$("#attract").classList.contains("hidden");
 async function checkForUpdate(){
   if (location.protocol === "file:") return;
   try {
-    const texts = await Promise.all(["index.html","data.js"].map(f =>
+    const texts = await Promise.all(["index.html", ...DATA_FILES].map(f =>
       fetch(f + "?_=" + Date.now(), {cache:"no-store"}).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.text(); })));
     const sig = hashText(texts.join("\n"));
     if (siteSig === null) siteSig = sig;
@@ -1674,7 +1730,7 @@ function showQR(title, text, link){
 }
 const showContact = () => typeof VIDEO_LINK === "string" && showQR(typeof VIDEO_LINK_TITLE === "string" ? VIDEO_LINK_TITLE : "Contact Lake Michigan College",
   "Scan with your phone camera to contact Lake Michigan College.", VIDEO_LINK);
-const PARTNER_INFO = typeof PARTNER === "object" && PARTNER && PARTNER.url ? PARTNER : null;
+const PARTNER_INFO = H_PARTNER && H_PARTNER.url ? H_PARTNER : null;
 /* Partner box: logo, a line of text, and a QR code for their website. */
 if (PARTNER_INFO){
   const svg = qrSVG(PARTNER_INFO.url, "QR code for " + (PARTNER_INFO.name || "their") + " website");

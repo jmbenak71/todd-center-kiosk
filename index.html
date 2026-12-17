@@ -575,7 +575,7 @@ function buildingKey(campus, building, room){
 function campusOf(campus, bkey){
   if (["todd","main","hanson","welch","mendel","beckwith"].includes(bkey)) return BH;
   if (bkey === "southhaven") return "South Haven Campus";
-  if (bkey === "niles") return "Niles";
+  if (bkey === "niles") return "Niles Campus";
   if (bkey === "allegan") return "Allegan Tech Center";
   const c = (campus || "").trim();
   if (/benton harbor/i.test(c)) return BH;
@@ -717,13 +717,14 @@ function rowHTML(item, i){
 function bindRows(container, items){
   container.querySelectorAll(".row").forEach(r => r.addEventListener("click", () => go({view:"detail", item:items[+r.dataset.i]})));
 }
-const CAMPUS_ORDER = [HOME_CAMPUS, ...[BH, "South Haven Campus", "Niles Campus", "Allegan", "All campuses"].filter(c => c !== HOME_CAMPUS)];
+const CAMPUS_ORDER = [HOME_CAMPUS, ...[BH, "South Haven Campus", "Niles Campus", "Allegan Tech Center", "All campuses"].filter(c => c !== HOME_CAMPUS)];
 function grouped(items, sorter){
   const groups = {};
   items.forEach(it => { const g = it.campus || "Campus not listed"; (groups[g] = groups[g] || []).push(it); });
   const names = Object.keys(groups).sort((a,b) => {
     const ia = CAMPUS_ORDER.indexOf(a), ib = CAMPUS_ORDER.indexOf(b);
-    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    const rank = (g, i) => g === "Campus not listed" ? 100 : i < 0 ? 99 : i;   // unlisted campus last
+    return rank(a, ia) - rank(b, ib) || a.localeCompare(b);
   });
   const out = [];
   names.forEach(n => { out.push({header:n}); out.push(...groups[n].sort(sorter)); });
@@ -741,7 +742,7 @@ function renderList(title, sub, items, opts = {}){
   const ch = $("#chips");
   if (opts.letters){
     ch.classList.remove("hidden");
-    const have = new Set(items.filter(i => !i.header && i.campus === HOME_CAMPUS).map(i => lastName(i.name)[0]));
+    const have = new Set(items.filter(i => !i.header).map(i => lastName(i.name)[0]));
     ch.innerHTML = [..."abcdefghijklmnopqrstuvwxyz"].map(l => `<button class="chip letter" data-jump="${l}" ${have.has(l) ? "" : "disabled"}>${l.toUpperCase()}</button>`).join("");
     ch.querySelectorAll("[data-jump]").forEach(c => c.addEventListener("click", () => {
       const row = $("#list").querySelector(`.row[data-l="${c.dataset.jump}"]`);
@@ -1068,7 +1069,7 @@ function render(){
     const scope = s.scope || "here";
     const people = DIR.filter(d => d.kind === "person" && (scope === "all" || d.bkey === HOME));
     if (scope === "all")
-      renderList("Find a person", `Everyone in the LMC directory. ${HOME_CAMPUS === BH ? "Benton Harbor campus" : HOME_CAMPUS} first, sorted by last name`, grouped(people, byName), {letters:true, scope, search:"people", loading:!dirLoaded});
+      renderList("Find a person", "Everyone in the LMC directory, every campus, sorted by last name", people.sort(byName), {letters:true, scope, search:"people", loading:!dirLoaded});
     else
       renderList("Find a person", `Faculty and staff ${IN_HOME}, sorted by last name`, people.sort(byName), {letters:true, scope, search:"people", loading:!dirLoaded,
         empty:`No one in the directory is listed ${IN_HOME}.`,
@@ -1667,7 +1668,7 @@ function renderCalendar(){
 
 /* Auto-update: reload when index.html, data.js or the campus file changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.18.2";
+const KIOSK_VERSION = "2.18.3";
 
 /* Look: THEME in data.js (or SITE.THEME in a campus file such as data-southhaven.js). "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
    Adding ?theme=lmc or ?theme=classic to the kiosk's address overrides it, for previewing. */

@@ -8,6 +8,10 @@ Versions use MAJOR.MINOR.PATCH. The current version shows in the kiosk footer an
 
 When you release a change, update `KIOSK_VERSION`, add an entry here, and start the commit message with the version, for example `v2.0.1: fix room for Financial Aid`.
 
+## v2.18.3 (2026-12-17)
+- Find a person > All of LMC is one A to Z list of everyone at every campus, with each person's campus under their name. People at other campuses (for example South Haven) were grouped after all of Benton Harbor, and the letter bar skipped them
+- Niles people are labeled Niles Campus, and in grouped lists people or offices with no campus come last
+
 ## v2.18.2 (2026-12-16)
 - The South Haven kiosk uses the LMC brand look. Each kiosk has its own look setting: `THEME` in `data.js` for the Todd Center (unchanged) and `THEME` in `data-southhaven.js` for South Haven
 

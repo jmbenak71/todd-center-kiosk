@@ -203,6 +203,8 @@ main{overflow:hidden;position:relative}
 .ev-title{font-weight:800;font-size:clamp(1.15rem,1.7vw,1.5rem);line-height:1.2}
 .ev-loc{color:var(--muted);font-size:clamp(1rem,1.3vw,1.2rem);margin-top:.25rem;font-weight:600}
 .ev-map{display:inline-block;margin-left:.6rem;background:var(--plate);color:var(--plate-ink);border-radius:999px;font-size:.8em;padding:.05em .7em;font-weight:800}
+.ev-way{display:flex;align-items:center;gap:.55rem;margin-top:.4rem;font-weight:800;font-size:clamp(1rem,1.3vw,1.2rem);color:var(--ink)}
+.ev-arrow{flex:none;width:1.7em;height:1.7em;padding:.22em;border-radius:50%;background:var(--plate);color:var(--plate-ink)}
 .ev-det{font-size:clamp(.95rem,1.2vw,1.1rem);margin-top:.3rem;line-height:1.35}
 /* "Host your event here": one compact row, QR code sized by screen height so it never needs scrolling */
 .ev-promo{margin:.2rem .5rem .2rem;padding:clamp(.7rem,1.8vh,1.3rem) clamp(.8rem,1.4vw,1.3rem);border-radius:12px;background:var(--plate);color:var(--plate-ink);
@@ -663,6 +665,7 @@ async function loadBuildings(){
       BUILDINGS[k] = v;
     });
     mergeHomeRooms();
+    renderEvents();   // the way to each room needs the building plan
   } catch (err){ console.warn("Building maps unavailable:", err.message || err); }
 }
 /* The kiosk's own rooms (ROOMS in data.js, or SITE.ROOMS) go on its building's map. */
@@ -1482,7 +1485,34 @@ const SPACE_PROMO = `<div class="ev-promo"><img src="qr-space-use.svg" alt="QR c
     <b>Scan with your phone camera to request a space.</b>
     <div class="url">lakemichigancollege.edu/<wbr>community/<wbr>space&#8209;use</div></div>
 </div>`;
-function eventRowHTML(e, i){
+/* Which way an event's room is from the kiosk, as a visitor faces the board: the same way up
+   as the building map (top = straight ahead). For a room on another floor, the arrow points
+   to the elevator. Returns null when the room or the building plan isn't known. */
+const WAY_WORDS = ["Straight ahead", "Ahead, to your right", "To your right", "Behind you, to your right",
+  "Behind you", "Behind you, to your left", "To your left", "Ahead, to your left"];
+function wayTo(code){
+  const r = H_ROOMS[code], B = BUILDINGS[HOME];
+  if (!r || !B || !B.floors) return null;
+  const other = r.floor !== H_YAH.floor;
+  const t = other ? H_ROOMS["ELEV" + H_YAH.floor] : r;
+  const fl = B.floors.find(f => f.n === H_YAH.floor) || B.floors[0];
+  const lead = other ? (r.floor > H_YAH.floor ? "Upstairs" : "Downstairs") : "";
+  if (!t) return other ? {deg:null, text:lead} : null;
+  const a = onMap(B, H_YAH), b = onMap(B, t);
+  const dx = (b.x - a.x) * fl.w / 100, dy = (b.y - a.y) * fl.h / 100;
+  if (Math.hypot(b.x - a.x, b.y - a.y) < 2) return {deg:null, text: other ? lead + " \u00b7 Elevator right here" : "Right here in the lobby"};
+  const deg = Math.round(Math.atan2(dx, -dy) * 180 / Math.PI);   // 0 = straight ahead, turning clockwise
+  const w = WAY_WORDS[((Math.round(deg / 45) % 8) + 8) % 8];
+  return {deg, text: other ? `${lead} \u00b7 Elevator: ${w.toLowerCase()}` : w};
+}
+const WAY_ARROW = '<path d="M12 3l7.5 8.5H14.5V21h-5v-9.5H4.5z"/>';
+function wayHTML(code){
+  const w = wayTo(code);
+  if (!w) return "";
+  const arrow = w.deg == null ? "" : `<svg class="ev-arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(${w.deg} 12 12)">${WAY_ARROW}</g></svg>`;
+  return `<div class="ev-way">${arrow}<span>${esc(w.text)}</span></div>`;
+}
+function eventRowHTML(e, i, withWay){
   const room = roomFromLocation(e.location);
   const time = e.start == null ? "All day" : fmtTime(e.start);
   const until = e.end != null ? `until ${fmtTime(e.end)}` : "";
@@ -1490,6 +1520,7 @@ function eventRowHTML(e, i){
     <div class="ev-time"><b>${esc(time)}</b><span>${e.now ? "Now" + (e.end != null ? ", until " + fmtTime(e.end) : "") : esc(until)}</span></div>
     <div class="ev-body"><div class="ev-title">${esc(e.title)}</div>
       ${e.location ? `<div class="ev-loc">${esc(e.location)}${room ? '<span class="ev-map">Map</span>' : ""}</div>` : ""}
+      ${room && withWay === true ? wayHTML(room) : ""}
       ${e.details ? `<div class="ev-det">${esc(e.details)}</div>` : ""}</div>
   </button>`;
 }
@@ -1511,7 +1542,7 @@ function renderEvents(){
   } else if (!list.length){
     h = `<div class="ev-empty">${today ? "That's all for today." : `No events are scheduled ${esc(IN_HOME)} today.`}</div>${SPACE_PROMO}`;
   } else {
-    h = list.map(eventRowHTML).join("");
+    h = list.map((e, i) => eventRowHTML(e, i, true)).join("");   // with the way to each room
   }
   box.innerHTML = h;
   bindEventRows(box, list);
@@ -1668,7 +1699,7 @@ function renderCalendar(){
 
 /* Auto-update: reload when index.html, data.js or the campus file changes on the server */
 /* Kiosk version: update this and CHANGELOG.md with every release. */
-const KIOSK_VERSION = "2.18.3";
+const KIOSK_VERSION = "2.19.0";
 
 /* Look: THEME in data.js (or SITE.THEME in a campus file such as data-southhaven.js). "lmc" uses the LMC brand look of the program pages (theme-lmc.css).
    Adding ?theme=lmc or ?theme=classic to the kiosk's address overrides it, for previewing. */
